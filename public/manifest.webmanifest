@@ -1,0 +1,34 @@
+{
+  "id": "/",
+  "name": "SANCHEZ CONSULTING AND PROJECTIONS — Plataforma Fiscal y Contable",
+  "short_name": "SanchezCP",
+  "description": "Sistema contable multicliente NIF, control CFDI 4.0, descarga masiva SAT, cálculo fiscal anual y e.firma.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0A192F",
+  "background_color": "#0A192F",
+  "lang": "es-MX",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

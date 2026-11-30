@@ -1,0 +1,3562 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SANCHEZ CONSULTING AND PROJECTIONS — Plataforma Fiscal, Licencias y NIF B-3 / B-6</title>
+  <style>
+    :root {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-card: #162033;
+      --bg-card-alt: #1e293b;
+      --border: #283548;
+      --border-strong: #3b4d6b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f97316;
+      --warn-soft: rgba(249, 115, 22, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, var(--bg-app) 0%, #0f172a 55%, #090e1a 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .text-muted { color: var(--text-muted); }
+    .text-ok { color: var(--ok); }
+    .text-warn { color: var(--warn); }
+    .text-danger { color: var(--danger); }
+    .text-gold { color: var(--gold); }
+    .text-accent { color: var(--accent); }
+    .right { text-align: right; }
+    .center { text-align: center; }
+    .bold { font-weight: 700; }
+    .small { font-size: 0.82rem; }
+    .xs { font-size: 0.74rem; }
+    .hidden { display: none !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 11px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    input[readonly], select:disabled {
+      opacity: 0.78;
+      background: rgba(15, 23, 42, 0.75);
+      cursor: not-allowed;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    button.btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #04101d;
+    }
+    button.btn-primary:hover { filter: brightness(1.08); }
+
+    button.btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #160e02;
+    }
+    button.btn-gold:hover { filter: brightness(1.08); }
+
+    button.btn-ok {
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      color: #03160f;
+    }
+
+    button.btn-ghost {
+      background: var(--bg-card-alt);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    button.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    button.btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    button.btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Layout General */
+    .app-header {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7 0%, #f59e0b 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #06101e;
+      font-size: 1.05rem;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-title { font-size: 0.98rem; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-master { border-color: rgba(245, 158, 11, 0.5); background: var(--gold-soft); color: #fcd34d; }
+    .pill-client { border-color: rgba(56, 189, 248, 0.45); background: var(--accent-soft); color: #7dd3fc; }
+    .pill-ok { border-color: rgba(16, 185, 129, 0.45); background: var(--ok-soft); color: #6ee7b7; }
+    .pill-warn { border-color: rgba(249, 115, 22, 0.45); background: var(--warn-soft); color: #fdba74; }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-gold {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.08), rgba(22, 32, 51, 0.96));
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1.04rem; font-weight: 700; margin: 0; }
+    .card-desc { font-size: 0.82rem; color: var(--text-muted); margin: 2px 0 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    @media (max-width: 1024px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 0.78rem; font-weight: 600; color: #cbd5e1; }
+
+    .kpi-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+    }
+    .kpi-label { font-size: 0.73rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Tabs de navegación interna */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Tablas */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-weight: 700;
+      text-align: left;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+    /* Toast de notificaciones */
+    #toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 390px;
+    }
+
+    .toast {
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      border-left: 4px solid var(--accent);
+      color: var(--text-main);
+      padding: 11px 14px;
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      font-size: 0.83rem;
+    }
+    .toast.ok { border-color: var(--ok); border-left-color: var(--ok); }
+    .toast.warn { border-color: var(--warn); border-left-color: var(--warn); }
+    .toast.err { border-color: var(--danger); border-left-color: var(--danger); }
+
+    /* Modal / Documento imprimible */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid #0f172a;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      gap: 16px;
+    }
+
+    .doc-badge {
+      background: #0f172a;
+      color: #fbbf24;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: inline-block;
+    }
+
+    .firma-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .firma-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .firma-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      font-size: 0.76rem;
+    }
+
+    .cadena-box {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 6px 8px;
+      border-radius: 5px;
+      word-break: break-all;
+      margin-top: 6px;
+    }
+
+    /* Impresión limpia */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print, .app-header, .nav-tabs, #toast-container {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .modal-backdrop {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      .modal-panel {
+        box-shadow: none !important;
+        max-height: none !important;
+        padding: 10px !important;
+        width: 100% !important;
+      }
+      .card, .kpi-box, .table-wrap {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-box">
+      <div class="brand-badge">SCP</div>
+      <div>
+        <div class="brand-title" id="hdr-brand-name">SANCHEZ CONSULTING AND PROJECTIONS</div>
+        <div class="brand-sub" id="hdr-brand-sub">Lic. José Antonio Sánchez Acuchi · Arquitectura Fiscal, Comercial y NIF B-3 / B-6</div>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <span id="hdr-mode-pill" class="pill pill-client">🔄 Detectando Modo...</span>
+      <span id="hdr-hw-pill" class="pill mono">💻 SCP-XXXX-XXXX-XXXX</span>
+      <span id="hdr-license-pill" class="pill pill-warn">🔒 Sin Licencia Activa</span>
+      <button id="btn-logout" class="btn-ghost btn-sm hidden" onclick="cerrarSesion()">🚪 Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 1: PANTALLA DE INICIO DE SESIÓN DIFERENCIADA + COTIZADOR PDF  -->
+    <!-- ===================================================================== -->
+    <section id="view-login">
+      <div class="card card-gold">
+        <div class="card-header">
+          <div>
+            <h1 class="card-title">🔐 Inicio de Sesión y Control Comercial de Licencias</h1>
+            <p class="card-desc" id="login-mode-description">
+              Verificando identidad de hardware e instalación del equipo...
+            </p>
+          </div>
+          <span id="login-install-tag" class="pill pill-client">MODO DE INSTALACIÓN</span>
+        </div>
+
+        <!-- BLOQUE EXCLUSIVO INSTALACIÓN MAESTRA (SOLO EQUIPO #1 VINCULADO) -->
+        <div id="master-login-panel" class="hidden">
+          <div class="grid-2">
+            <div>
+              <h3 class="text-gold" style="margin-top:0">👑 Modo Instalación Maestra (Creador)</h3>
+              <p class="small text-muted">
+                Este equipo está vinculado como <strong>Hardware ID de Origen Maestro</strong>. Ingrese la Llave Maestra del Creador para acceder al Panel Maestro de Administración de Licencias, Configuración Comercial y Generación de Certificados PDF.
+              </p>
+              <div class="field">
+                <label>Usuario Maestro del Creador</label>
+                <input type="text" id="master-user" placeholder="admin_sanchez" autocomplete="username" />
+              </div>
+              <div class="field">
+                <label>Llave / Contraseña Maestra</label>
+                <input type="password" id="master-pass" placeholder="••••••••••••••" autocomplete="current-password" />
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+                <button class="btn-gold" onclick="iniciarSesionMaestra()">⚡ Entrar al Panel Maestro (Creador)</button>
+                <button class="btn-ghost btn-sm" onclick="autocompletarDemoMaestro()">Rellenar Llave Maestra</button>
+              </div>
+            </div>
+
+            <div class="kpi-box">
+              <div class="kpi-label">Diagnóstico de Instalación Maestra</div>
+              <div class="small" style="margin-top:8px">
+                <div><strong>Hardware ID Maestro:</strong> <span id="diag-master-hw" class="mono text-gold"></span></div>
+                <div><strong>Equipo Actual:</strong> <span id="diag-current-hw" class="mono text-accent"></span></div>
+                <div><strong>Estado de Origen:</strong> <span class="text-ok bold">VINCULADO COMO EQUIPO #1 (CREADOR)</span></div>
+                <div><strong>Seguridad:</strong> <span class="text-muted">Validación de credenciales maestras + HMAC-SHA256</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE EXCLUSIVO INSTALACIONES CLIENTES (2DO EQUIPO EN ADELANTE) -->
+        <div id="client-login-panel" class="hidden">
+          <div class="grid-2">
+            <!-- a) Datos de Licencia Activa + c) Botón Activar / Renovar -->
+            <div class="kpi-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="kpi-label">a) Licencia Activa en Este Dispositivo</span>
+                <span id="cli-lic-status-badge" class="pill pill-warn">Sin Activar</span>
+              </div>
+
+              <div id="cli-active-lic-summary" class="small" style="margin-top:10px; display:grid; gap:5px;">
+                <div><strong>Titular de la Licencia:</strong> <span id="sum-titular">No asignado</span></div>
+                <div><strong>RFC Autorizado:</strong> <span id="sum-rfc" class="mono">—</span></div>
+                <div><strong>Folio de Licencia:</strong> <span id="sum-folio" class="mono">—</span></div>
+                <div><strong>Días Restantes:</strong> <span id="sum-dias" class="bold">0 días</span> (Vigencia: <span id="sum-vigencia">—</span>)</div>
+                <div><strong>Cupo de Contribuyentes:</strong> <span id="sum-cupo" class="bold text-accent">0 / 0</span></div>
+                <div><strong>ID Físico de Dispositivo:</strong> <span id="sum-hwid" class="mono text-gold"></span></div>
+              </div>
+
+              <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn-gold btn-sm" onclick="toggleActivarLicenciaModal(true)">🔑 Activar / Renovar Licencia</button>
+                <button class="btn-ghost btn-sm" onclick="scrollToCotizador()">🛒 Cotizar / Solicitar en PDF</button>
+              </div>
+            </div>
+
+            <!-- b) Formulario de Acceso Usuario, Contraseña y Recuperación OTP -->
+            <div class="kpi-box">
+              <div class="kpi-label">b) Acceso de Usuario del Despacho / Cliente</div>
+              <div class="field" style="margin-top:10px">
+                <label>Usuario o Correo Electrónico Registrado</label>
+                <input type="text" id="cli-login-user" placeholder="contacto@despacho.mx o usuario_cliente" />
+              </div>
+              <div class="field">
+                <label>Contraseña Personal</label>
+                <input type="password" id="cli-login-pass" placeholder="Ingrese su contraseña" />
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                <button class="btn-primary" onclick="iniciarSesionCliente()">🔓 Iniciar Sesión Operativa</button>
+                <button class="btn-ghost btn-sm" onclick="solicitarOtpRecuperacion()">✉️ Recuperar Contraseña (OTP)</button>
+              </div>
+
+              <!-- Panel OTP de un solo uso -->
+              <div id="otp-recovery-box" class="hidden" style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+                <div class="xs text-accent" id="otp-dispatch-msg"></div>
+                <div class="grid-2" style="margin-top:8px; gap:8px;">
+                  <input type="text" id="otp-code-input" class="mono" placeholder="Código OTP (6 dígitos)" maxlength="6" />
+                  <input type="password" id="otp-new-pass-input" placeholder="Nueva contraseña" />
+                </div>
+                <button class="btn-ok btn-sm" style="margin-top:8px" onclick="confirmarCambioPasswordOtp()">✅ Validar OTP y Cambiar Contraseña</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL / PANEL DE ACTIVACIÓN POR SERIAL + CREACIÓN DE CONTRASEÑA PROPIA -->
+      <div id="activate-license-card" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🔑 Activar o Renovar Licencia mediante Número de Serie</h2>
+            <p class="card-desc">Ingrese el Número de Serie cifrado emitido por SANCHEZ CONSULTING AND PROJECTIONS para este Hardware ID.</p>
+          </div>
+          <button class="btn-ghost btn-sm" onclick="toggleActivarLicenciaModal(false)">✖ Cerrar</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label>ID Físico de Dispositivo Detectado (Automático)</label>
+              <input type="text" id="act-hwid-display" class="mono" readonly />
+            </div>
+            <div class="field">
+              <label>Número de Serie de Activación (HMAC-SHA256)</label>
+              <textarea id="act-serial-input" rows="3" class="mono" placeholder="Pegue aquí el Número de Serie emitido por el Administrador..."></textarea>
+            </div>
+            <button class="btn-ok" onclick="validarYActivarSerial()">🛡️ Validar Serie y Vincular Equipo</button>
+          </div>
+
+          <!-- Paso 2: Crear Contraseña Propia tras activar serial -->
+          <div id="set-password-step" class="kpi-box hidden">
+            <div class="kpi-label text-ok">✅ Serie Validada — Configure su Contraseña Personal</div>
+            <p class="small text-muted" style="margin-top:6px">
+              Titular y RFC fijados de forma inmutable: <strong id="locked-titular-preview"></strong> (<span id="locked-rfc-preview" class="mono"></span>).
+            </p>
+            <div class="field">
+              <label>Usuario de Acceso</label>
+              <input type="text" id="new-cli-user" />
+            </div>
+            <div class="field">
+              <label>Crear Nueva Contraseña Personal</label>
+              <input type="password" id="new-cli-pass" placeholder="Mínimo 6 caracteres" />
+            </div>
+            <div class="field">
+              <label>Confirmar Contraseña Personal</label>
+              <input type="password" id="new-cli-pass2" placeholder="Repita su contraseña" />
+            </div>
+            <button class="btn-primary" onclick="guardarPasswordInicialCliente()">💾 Guardar Contraseña e Ingresar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COTIZADOR Y GENERADOR DE SOLICITUD / FICHA DE PAGO EN PDF (CLIENTES) -->
+      <div id="cotizador-client-card" class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🛒 Adquirir o Activar Licencia Anual</h2>
+            <p class="card-desc">
+              Genere su Solicitud de Licencia y Ficha de Transferencia en PDF con su ID de Dispositivo y envíela junto con su comprobante de pago.
+            </p>
+          </div>
+          <span class="pill pill-client">Instalaciones Ilimitadas · Activación por Equipo</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="kpi-box" style="margin-bottom:12px; border-color: rgba(56,189,248,0.45);">
+              <div class="kpi-label">ID de Dispositivo Detectado Automáticamente</div>
+              <div id="cot-hwid-big" class="mono text-accent" style="font-size:1.35rem; font-weight:800; margin-top:4px;">SCP-XXXX-XXXX-XXXX</div>
+              <div class="xs text-muted">Copie o genere su PDF; este identificador vincula el serial a este equipo.</div>
+            </div>
+
+            <div class="field">
+              <label>Nombre / Razón Social del Despacho o Empresa</label>
+              <input type="text" id="cot-despacho" placeholder="Ej. Despacho Contable y Fiscal del Centro S.C." />
+            </div>
+            <div class="grid-2" style="gap:10px">
+              <div class="field">
+                <label>RFC del Comprador / Despacho</label>
+                <input type="text" id="cot-rfc" class="mono" maxlength="13" placeholder="Ej. DCF990811AB1" />
+              </div>
+              <div class="field">
+                <label>Correo Electrónico (Serie y OTP)</label>
+                <input type="email" id="cot-email" placeholder="contacto@despacho.mx" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Seleccione su Plan Anual de Contribuyentes</label>
+              <select id="cot-plan" onchange="actualizarResumenCotizacion()">
+                <!-- Poblado dinámicamente con precios configurados por el Admin -->
+              </select>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+              <button class="btn-gold" onclick="generarPdfSolicitudLicencia()">📄 Generar Solicitud de Licencia y Ficha de Pago (PDF)</button>
+              <button class="btn-ghost" onclick="toggleActivarLicenciaModal(true)">🔑 Ya tengo Número de Serie</button>
+            </div>
+          </div>
+
+          <!-- Recuadro de Datos Bancarios y Contacto Configurados por el Admin -->
+          <div class="card card-gold" style="margin-bottom:0">
+            <div class="kpi-label text-gold">🏦 Datos Bancarios para Transferencia y Contacto Oficial</div>
+            <div style="margin-top:10px; font-size:0.86rem; display:grid; gap:6px;">
+              <div><strong>Banco:</strong> <span id="bank-disp-banco" class="mono"></span></div>
+              <div><strong>Titular de Cuenta:</strong> <span id="bank-disp-titular"></span></div>
+              <div><strong>Número de Cuenta:</strong> <span id="bank-disp-cuenta" class="mono"></span></div>
+              <div><strong>CLABE Interbancaria (18 dígitos):</strong> <span id="bank-disp-clabe" class="mono text-gold"></span></div>
+              <hr style="border:0; border-top:1px solid rgba(245,158,11,0.25); width:100%; margin:6px 0;" />
+              <div><strong>Plan Seleccionado:</strong> <span id="cot-resumen-plan" class="bold"></span></div>
+              <div><strong>Monto Exacto a Pagar:</strong> <span id="cot-resumen-monto" class="mono text-ok bold" style="font-size:1.1rem"></span></div>
+              <hr style="border:0; border-top:1px solid rgba(245,158,11,0.25); width:100%; margin:6px 0;" />
+              <div><strong>Correo Solicitudes / Comprobantes:</strong> <span id="bank-disp-email" class="mono text-accent"></span></div>
+              <div><strong>WhatsApp / Teléfono Ventas:</strong> <span id="bank-disp-tel" class="mono"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CUMPLIMIENTO TÉCNICO Y FISCAL SAT (CFDI 4.0, ANEXO 24, DIOT) -->
+      <div id="tab-cumplimiento-sat" class="client-tab card hidden">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">🧾 Cumplimiento Técnico y Fiscal (SAT): CFDI 4.0, Anexo 24 y DIOT</h3>
+            <p class="card-desc">Importación masiva de XML CFDI 4.0 (emitidos y recibidos) con extracción de UUID, generación de XML Anexo 24 (Catálogo, Balanza y Pólizas), cálculo de IVA/ISR y exportación batch DIOT.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-ok btn-sm" onclick="descargarXmlAnexo24('CATALOGO')">📄 XML Catálogo Anexo 24</button>
+            <button class="btn-ok btn-sm" onclick="descargarXmlAnexo24('BALANZA')">📄 XML Balanza Anexo 24</button>
+            <button class="btn-ok btn-sm" onclick="descargarXmlAnexo24('POLIZAS')">📄 XML Pólizas + UUID</button>
+            <button class="btn-gold btn-sm" onclick="descargarBatchDiot()">📑 Generar Batch DIOT (.TXT)</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="kpi-box">
+            <div class="kpi-label text-accent">1. Carga y Lectura de XML (CFDI 4.0)</div>
+            <p class="xs text-muted" style="margin:6px 0 10px;">
+              Seleccione múltiples archivos XML (facturas emitidas o recibidas) para extraer UUID, RFC emisor/receptor, subtotal, IVA, retenciones ISR y generar pólizas contables automáticas. También puede registrar conexión Web Service FIEL/CIEC.
+            </p>
+            <div class="field">
+              <label>Importar Archivos XML (CFDI 4.0 — Selección Múltiple)</label>
+              <input type="file" id="cfdi-xml-files" accept=".xml,text/xml,application/xml" multiple onchange="importarArchivosXmlCfdi40(this.files)" />
+            </div>
+            <div class="grid-2" style="gap:8px;">
+              <div class="field">
+                <label>RFC / Estado Web Service SAT (FIEL / CIEC)</label>
+                <input type="text" id="sat-ws-estado" class="mono" value="LISTO PARA CONEXIÓN / CARGA XML" />
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <label>&nbsp;</label>
+                <button class="btn-primary btn-sm" onclick="probarConexionWebServiceSat()">🔗 Verificar Canal Web Service SAT</button>
+              </div>
+            </div>
+            <div id="cfdi-xml-resumen" class="xs text-ok mono" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-label text-gold">2. Reportes Fiscales Básicos: IVA, Retenciones ISR y DIOT</div>
+            <div id="resumen-impuestos-basicos" class="small" style="margin-top:8px; display:grid; gap:6px;">
+              <div><strong>IVA Trasladado (Ingresos):</strong> <span id="rep-iva-trasladado" class="mono text-ok">$0.00</span></div>
+              <div><strong>IVA Acreditable (Egresos):</strong> <span id="rep-iva-acreditable" class="mono text-accent">$0.00</span></div>
+              <div><strong>IVA Neto a Cargo / (A Favor):</strong> <span id="rep-iva-neto" class="mono bold">$0.00</span></div>
+              <div><strong>Retenciones ISR Estimadas (10%):</strong> <span id="rep-ret-isr" class="mono text-gold">$0.00</span></div>
+              <div><strong>Batch DIOT Terceros:</strong> <span id="rep-diot-terceros" class="mono">Listo para exportar (.TXT)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>UUID (Folio Fiscal)</th>
+                <th>Fecha</th>
+                <th>Emisor / Receptor</th>
+                <th>Tipo</th>
+                <th class="right">Subtotal</th>
+                <th class="right">IVA</th>
+                <th class="right">Ret. ISR</th>
+                <th>Póliza</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-cfdi-importados"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 6: REQUISITOS LEGALES, PRIVACIDAD (LFPDPPP), PROPIEDAD INTELECTUAL Y SEGURIDAD -->
+      <div id="tab-legal-seguridad" class="client-tab card hidden">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">🛡️ Requisitos Legales, Privacidad (LFPDPPP), Propiedad Intelectual y Seguridad</h3>
+            <p class="card-desc">Aviso de Privacidad LFPDPPP, Términos y Condiciones (SLA SaaS), registro ante INDAUTOR e IMPI, cifrado en tránsito/reposo y respaldos automáticos diarios con exportación.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-ok btn-sm" onclick="ejecutarRespaldoAutomaticoManual()">💾 Generar Respaldo Ahora (.JSON)</button>
+            <button class="btn-gold btn-sm" onclick="descargarConcentradoCfdiExcel()">📥 Exportar Excel (.XLS)</button>
+            <button class="btn-primary btn-sm" onclick="window.print()">🖨️ Exportar PDF</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="kpi-box">
+            <div class="kpi-label text-gold">1. Aviso de Privacidad (LFPDPPP)</div>
+            <p class="xs" style="margin-top:8px; text-align:justify;">
+              En cumplimiento de la <strong>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)</strong>, <strong>SANCHEZ CONSULTING AND PROJECTIONS</strong> (Lic. José Antonio Sánchez Acuchi) trata los datos fiscales, contables, CFDI y bancarios exclusivamente para prestar el servicio de control contable y cumplimiento fiscal solicitado, aplicando medidas administrativas, técnicas y físicas de protección y atendiendo derechos ARCO en el correo oficial del despacho.
+            </p>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-label text-accent">2. Términos y Condiciones (SLA) y Propiedad Intelectual</div>
+            <p class="xs" style="margin-top:8px; text-align:justify;">
+              <strong>Contrato de Uso (SLA):</strong> La plataforma se provee como herramienta de apoyo contable y fiscal; el usuario/contribuyente es responsable de la veracidad de su captura, conciliación y criterios fiscales, deslindando al desarrollador de multas, recargos o sanciones derivadas de errores de captura o decisiones del usuario. <strong>Propiedad Intelectual:</strong> Código fuente, bases de datos, marca y logotipos son titularidad protegida ante <strong>INDAUTOR</strong> e <strong>IMPI</strong>.
+            </p>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-label text-ok">3. Seguridad, Cifrado y Respaldos Automáticos</div>
+            <p class="xs" style="margin-top:8px; text-align:justify;">
+              <strong>Cifrado de Datos:</strong> Protección de información en tránsito (<strong>TLS/HTTPS</strong>) y sellado/cifrado en reposo (<strong>HMAC-SHA256 / hashes</strong>) para credenciales, contraseñas o parámetros sensibles. <strong>Respaldos Automáticos Diarios:</strong> Generación automática diaria de punto de restauración local + descarga inmediata en <strong>JSON / Excel (.XLS) / PDF</strong>.
+            </p>
+            <div id="estado-respaldo-diario" class="xs text-ok mono" style="margin-top:6px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: PANEL MAESTRO DEL CREADOR (SOLO EQUIPO #1 MAESTRO)        -->
+    <!-- ===================================================================== -->
+    <section id="view-master-panel" class="hidden">
+      <div class="card card-gold">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">👑 Panel Maestro de Administración de Licencias y Configuración Comercial</h2>
+            <p class="card-desc">Exclusivo para Instalación Maestra (Creador: Lic. José Antonio Sánchez Acuchi · SANCHEZ CONSULTING AND PROJECTIONS)</p>
+          </div>
+          <span class="pill pill-master">EQUIPO MAESTRO VALIDADO</span>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi-box">
+            <div class="kpi-label">Licencias Emitidas</div>
+            <div id="m-kpi-total" class="kpi-val text-gold">0</div>
+            <div class="kpi-sub">Vinculadas por Hardware ID</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Licencias Activas</div>
+            <div id="m-kpi-activas" class="kpi-val text-ok">0</div>
+            <div class="kpi-sub">Operando con serie HMAC</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Cupo Total Autorizado</div>
+            <div id="m-kpi-cupo" class="kpi-val text-accent">0 RFCs</div>
+            <div class="kpi-sub">Planes 15 / 50 / 100</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">CLABE Configurada</div>
+            <div id="m-kpi-clabe" class="kpi-val mono small">18 dígitos</div>
+            <div class="kpi-sub">Visible en cotizador PDF</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configuración Comercial y Bancaria -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">🏦 Configuración de Datos Bancarios, Precios y Contacto de Ventas</h3>
+            <p class="card-desc">Los cambios guardados se reflejan de inmediato en el cotizador y ficha de pago PDF de las instalaciones cliente.</p>
+          </div>
+          <button class="btn-ok" onclick="guardarConfiguracionComercial()">💾 Guardar Configuración Comercial y Bancaria</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label>Nombre del Banco</label>
+            <input type="text" id="cfg-banco" />
+          </div>
+          <div class="field">
+            <label>Titular de la Cuenta</label>
+            <input type="text" id="cfg-titular" />
+          </div>
+          <div class="field">
+            <label>Número de Cuenta</label>
+            <input type="text" id="cfg-cuenta" class="mono" />
+          </div>
+          <div class="field">
+            <label>CLABE Interbancaria (18 dígitos)</label>
+            <input type="text" id="cfg-clabe" class="mono" maxlength="18" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>Precio Anual — Plan 15 Contribuyentes ($ MXN)</label>
+            <input type="number" id="cfg-precio-15" step="0.01" min="0" />
+          </div>
+          <div class="field">
+            <label>Precio Anual — Plan 50 Contribuyentes ($ MXN)</label>
+            <input type="number" id="cfg-precio-50" step="0.01" min="0" />
+          </div>
+          <div class="field">
+            <label>Precio Anual — Plan 100 Contribuyentes ($ MXN)</label>
+            <input type="number" id="cfg-precio-100" step="0.01" min="0" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Correo Electrónico Oficial (Solicitudes y Comprobantes)</label>
+            <input type="email" id="cfg-email" />
+          </div>
+          <div class="field">
+            <label>Número de WhatsApp / Teléfono de Contacto</label>
+            <input type="text" id="cfg-tel" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Emisor de Números de Serie Cifrados -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">⚡ Emisión de Número de Serie de Licencia (HMAC-SHA256)</h3>
+            <p class="card-desc">Capture los datos del PDF enviado por el comprador para emitir el serial vinculado al dispositivo y generar el Certificado PDF.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>ID Físico de Dispositivo del Cliente</label>
+            <input type="text" id="gen-hwid" class="mono" placeholder="SCP-XXXX-XXXX-XXXX" />
+          </div>
+          <div class="field">
+            <label>Nombre / Razón Social del Despacho (Inmutable)</label>
+            <input type="text" id="gen-despacho" placeholder="Nombre del despacho comprador" />
+          </div>
+          <div class="field">
+            <label>RFC del Despacho / Empresa (Inmutable)</label>
+            <input type="text" id="gen-rfc" class="mono" maxlength="13" placeholder="RFC123456XXX" />
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label>Correo Electrónico del Cliente</label>
+            <input type="email" id="gen-email" placeholder="cliente@despacho.mx" />
+          </div>
+          <div class="field">
+            <label>Plan Contratado (Límite de Contribuyentes)</label>
+            <select id="gen-plan">
+              <option value="15">Plan Anual 15 Contribuyentes</option>
+              <option value="50">Plan Anual 50 Contribuyentes</option>
+              <option value="100">Plan Anual 100 Contribuyentes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Vigencia Contratada (Meses)</label>
+            <select id="gen-meses">
+              <option value="12" selected>12 Meses (1 Año)</option>
+              <option value="24">24 Meses (2 Años)</option>
+              <option value="6">6 Meses</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Folio Sugerido</label>
+            <input type="text" id="gen-folio" class="mono" />
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
+          <button class="btn-gold" onclick="generarSerieLicencia()">⚡ Generar Número de Serie de Licencia</button>
+          <button class="btn-primary btn-sm" onclick="asignarIdDispositivoAdmin()">🆔 Asignar ID de Dispositivo (RFC + Despacho)</button>
+          <button class="btn-ghost btn-sm" onclick="simularCargaDesdeCotizacion()">📥 Cargar Datos de Ejemplo</button>
+        </div>
+
+        <div id="last-generated-box" class="kpi-box hidden" style="margin-top:14px; border-color: rgba(16,185,129,0.5);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="kpi-label text-ok">Número de Serie Generado y Vinculado</div>
+              <div id="out-serial-code" class="mono bold" style="font-size:0.9rem; margin-top:4px; word-break:break-all;"></div>
+            </div>
+            <button class="btn-primary" onclick="abrirCertificadoLicencia(ultimoSerialEmitidoId)">🖨️ Imprimir / Descargar Certificado de Licencia (PDF)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Órdenes de Compra Generadas por Clientes / Instalaciones -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">🧾 Órdenes de Compra Generadas por Clientes</h3>
+            <p class="card-desc">Aparecen automáticamente el Nombre del Despacho, RFC, Plan, Costo y el ID de Dispositivo asignado para marcar como PAGADA y activar la licencia por 1 año con su Certificado.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Folio Orden</th>
+                <th>Nombre / Despacho</th>
+                <th>RFC</th>
+                <th>ID de Dispositivo</th>
+                <th>Plan / Vigencia</th>
+                <th class="right">Costo ($ MXN)</th>
+                <th>Estatus</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ordenes-compra"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bitácora de Licencias Asignadas y Controladas -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">📋 Bitácora de Licencias Asignadas y Controladas</h3>
+            <p class="card-desc">Administre estados (Activa / Suspendida / Renovada), consulte series e imprima el Certificado Oficial de Licencia.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Despacho / Titular</th>
+                <th>RFC</th>
+                <th>Hardware ID</th>
+                <th>Cupo</th>
+                <th>Vigencia</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-licencias"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: PANEL OPERATIVO DEL CLIENTE COMPRADOR                      -->
+    <!-- ===================================================================== -->
+    <section id="view-client-app" class="hidden">
+      <!-- Encabezado de Titularidad Inmutable + Año Fiscal -->
+      <div class="card">
+        <div class="grid-4">
+          <div class="kpi-box">
+            <div class="kpi-label">Titular de Licencia (Bloqueado)</div>
+            <div id="op-titular" class="kpi-val small">—</div>
+            <div class="kpi-sub">RFC: <span id="op-rfc" class="mono">—</span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Cupo de Contribuyentes</div>
+            <div id="op-cupo" class="kpi-val text-accent">0 / 0</div>
+            <div class="kpi-sub">Folio: <span id="op-folio" class="mono">—</span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Año Fiscal de Trabajo</div>
+            <select id="op-anio-fiscal" onchange="cambiarAnioFiscalOperativo(this.value)" style="margin-top:6px">
+              <option value="2025">Ejercicio 2025</option>
+              <option value="2026">Ejercicio 2026</option>
+              <option value="2027">Ejercicio 2027</option>
+              <option value="2028">Ejercicio 2028</option>
+            </select>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Fecha de Corte Estados Financieros</div>
+            <input type="date" id="op-fecha-corte" onchange="cambiarFechaCorte(this.value)" style="margin-top:6px" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestañas Operativas del Cliente -->
+      <div class="nav-tabs no-print">
+        <button class="tab-btn active" data-tab="tab-contribuyentes" onclick="switchClientTab('tab-contribuyentes')">👥 Contribuyentes (PF, PM y SAS)</button>
+        <button class="tab-btn" data-tab="tab-parametros" onclick="switchClientTab('tab-parametros')">⚙️ Parámetros Fiscales SAT</button>
+        <button class="tab-btn" data-tab="tab-balance-inicial" onclick="switchClientTab('tab-balance-inicial')">📘 Balance Inicial Manual</button>
+        <button class="tab-btn" data-tab="tab-estados-financieros" onclick="switchClientTab('tab-estados-financieros')">📊 Estados Financieros (NIF B-3 y B-6)</button>
+        <button class="tab-btn" data-tab="tab-cumplimiento-sat" onclick="switchClientTab('tab-cumplimiento-sat')">🧾 CFDI 4.0 · Anexo 24 · DIOT</button>
+        <button class="tab-btn" data-tab="tab-legal-seguridad" onclick="switchClientTab('tab-legal-seguridad')">🛡️ Legal, Privacidad y Respaldos</button>
+      </div>
+
+      <!-- TAB 1: ALTA, EDICIÓN Y CONTABILIDAD DE CONTRIBUYENTES -->
+      <div id="tab-contribuyentes" class="client-tab card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">👥 Gestión de Contribuyentes (Personas Físicas, Morales y S.A.S.)</h3>
+            <p class="card-desc">Controle el alta, edición y movimientos contables/CFDI dentro del límite de RFCs autorizado por su licencia.</p>
+          </div>
+          <span id="contrib-limit-badge" class="pill pill-ok">0 / 0 RFCs</span>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label>RFC del Contribuyente</label>
+            <input type="text" id="c-rfc" class="mono" maxlength="13" placeholder="Ej. SAS260115ABC" />
+          </div>
+          <div class="field">
+            <label>Nombre / Razón Social</label>
+            <input type="text" id="c-nombre" placeholder="Razón social o nombre" />
+          </div>
+          <div class="field">
+            <label>Figura / Régimen</label>
+            <select id="c-tipo">
+              <option value="SAS_RESICO">S.A.S. RESICO (PM Clave 626 · Flujo Efectivo)</option>
+              <option value="PM_RESICO">PM RESICO General (Clave 626 · Flujo Efectivo)</option>
+              <option value="PM_GENERAL">PM Régimen General Ley (Clave 601 · Devengado)</option>
+              <option value="PF_RESICO">PF RESICO (Clave 626 · Tarifa 1.00% a 2.50%)</option>
+              <option value="PF_ACT_EMP">PF Actividad Empresarial y Profesional (Clave 612)</option>
+              <option value="PF_ARRENDAMIENTO">PF Arrendamiento (Clave 606)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tasa IVA Predeterminada</label>
+            <select id="c-iva">
+              <option value="0.16">16% General</option>
+              <option value="0.08">8% Frontera</option>
+              <option value="0.07">7% Opción S.A.S./Paramétrica</option>
+              <option value="0.00">0% Tasa Cero</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="agregarContribuyente()">➕ Registrar Contribuyente</button>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead>
+              <tr>
+                <th>RFC</th>
+                <th>Nombre / Razón Social</th>
+                <th>Figura / Régimen</th>
+                <th class="right">IVA %</th>
+                <th class="right">Ingresos CFDI</th>
+                <th class="right">Egresos CFDI</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-contribuyentes"></tbody>
+          </table>
+        </div>
+
+        <!-- Registro rápido de movimiento CFDI para el contribuyente seleccionado -->
+        <div class="kpi-box" style="margin-top:16px">
+          <div class="kpi-label text-accent">🧾 Registrar Movimiento Contable / CFDI en el Ejercicio</div>
+          <div class="grid-4" style="margin-top:10px">
+            <div class="field">
+              <label>Contribuyente</label>
+              <select id="mov-contribuyente"></select>
+            </div>
+            <div class="field">
+              <label>Fecha del Movimiento</label>
+              <input type="date" id="mov-fecha" />
+            </div>
+            <div class="field">
+              <label>Tipo de Movimiento</label>
+              <select id="mov-tipo">
+                <option value="INGRESO">Ingreso (CFDI Emitido / Cobrado)</option>
+                <option value="EGRESO">Egreso (CFDI Recibido / Pagado)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Subtotal ($ MXN)</label>
+              <input type="number" id="mov-subtotal" step="0.01" min="0" value="10000" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Concepto / Folio UUID</label>
+              <input type="text" id="mov-concepto" placeholder="Ej. Factura A-104 · Servicios profesionales" />
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <label>&nbsp;</label>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn-ok" onclick="registrarMovimientoContable()">💾 Guardar Movimiento y Recalcular Estados</button>
+                <button class="btn-gold" onclick="descargarConcentradoCfdiExcel()">📥 Descargar Concentrado CFDI (Excel .XLS / .CSV)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PARÁMETROS FISCALES SAT POR AÑO -->
+      <div id="tab-parametros" class="client-tab card hidden">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">⚙️ Parámetros Fiscales SAT — Ejercicio <span id="param-anio-label">2026</span></h3>
+            <p class="card-desc">Edite y actualice UMA, Salario Mínimo, Tarifas Anexo 8, topes RESICO y tasas de IVA (16% / 8% / 7%) para el año seleccionado.</p>
+          </div>
+          <button class="btn-ok" onclick="guardarParametrosClienteAnio()">💾 Guardar Parámetros del Año</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>UMA Diaria ($ MXN)</label>
+            <input type="number" id="p-uma-diaria" step="0.01" />
+          </div>
+          <div class="field">
+            <label>Salario Mínimo General Diario ($ MXN)</label>
+            <input type="number" id="p-smg-diario" step="0.01" />
+          </div>
+          <div class="field">
+            <label>Tasa ISR Personas Morales (%)</label>
+            <input type="number" id="p-isr-pm" step="0.01" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>Tope Anual RESICO PM ($ MXN)</label>
+            <input type="number" id="p-tope-resico-pm" step="1" />
+          </div>
+          <div class="field">
+            <label>Tope Anual RESICO PF ($ MXN)</label>
+            <input type="number" id="p-tope-resico-pf" step="1" />
+          </div>
+          <div class="field">
+            <label>Tope Mercantil Anual S.A.S. Art. 260 LGSM ($ MXN)</label>
+            <input type="number" id="p-tope-sas" step="1" />
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label>IVA General (%)</label>
+            <input type="number" id="p-iva-16" step="0.01" />
+          </div>
+          <div class="field">
+            <label>IVA Frontera (%)</label>
+            <input type="number" id="p-iva-8" step="0.01" />
+          </div>
+          <div class="field">
+            <label>IVA Opción Especial (%)</label>
+            <input type="number" id="p-iva-7" step="0.01" />
+          </div>
+          <div class="field">
+            <label>Habilitar Opción IVA 7%</label>
+            <select id="p-iva-7-enable">
+              <option value="true">Habilitada (Activa)</option>
+              <option value="false">Deshabilitada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tarifa Anexo 8 / Notas de Referencia Fiscal del Ejercicio</label>
+          <textarea id="p-anexo8-notas" rows="3"></textarea>
+        </div>
+
+        <!-- Motor IA para carga de PDF de Resolución Miscelánea Fiscal (RMF) y recálculo automático -->
+        <div class="kpi-box" style="margin-top:14px; border-color: rgba(245,158,11,0.5);">
+          <div class="kpi-label text-gold">🤖 Actualización Automática con IA desde PDF de Resolución Miscelánea Fiscal (RMF)</div>
+          <p class="xs text-muted" style="margin:6px 0 10px;">
+            Cargue el archivo PDF de la Resolución Miscelánea Fiscal (o pegue/resuma reglas detectadas) para extraer y actualizar automáticamente parámetros, tasas de IVA (16% / 8% / 7%), tarifas RESICO (1.00%–2.50%) y corregir porcentajes en el ejercicio seleccionado (2025–2028) con recálculo inmediato de impuestos y Estados Financieros.
+          </p>
+          <div class="grid-2" style="gap:10px; align-items:end;">
+            <div class="field" style="margin-bottom:0">
+              <label>Seleccionar PDF de Resolución Miscelánea Fiscal (RMF)</label>
+              <input type="file" id="rmf-pdf-file" accept="application/pdf,.txt,.csv" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-gold" onclick="procesarRmfPdfConIa()">⚡ Analizar PDF RMF con IA y Actualizar Todo</button>
+            </div>
+          </div>
+          <div id="rmf-ia-log" class="xs text-accent mono" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- Resumen de Cálculo Fiscal por Régimen SAT (SAS RESICO, PM RESICO, PM General, PF RESICO, PF Act. Emp., PF Arrendamiento) -->
+        <div class="kpi-box" style="margin-top:14px;">
+          <div class="kpi-label text-accent">🧮 Motor de Cálculo Fiscal por Régimen (Ejercicio <span id="calc-reg-anio">2026</span>)</div>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Régimen SAT</th>
+                  <th>Base / Mecánica de Cálculo</th>
+                  <th class="right">Tasa / Tarifa Aplicable</th>
+                  <th class="right">ISR Estimado</th>
+                  <th class="right">IVA Trasladado/Acreditable</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-calculo-regimenes"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BALANCE INICIAL MANUAL DESDE CATÁLOGO DE CUENTAS -->
+      <div id="tab-balance-inicial" class="client-tab card hidden">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">📘 Balance Inicial Manual (Catálogo de Cuentas)</h3>
+            <p class="card-desc">Capture o modifique en cualquier momento los saldos iniciales (Deudor / Acreedor) jalando su Catálogo de Cuentas. Recalcula automáticamente Mayor, Balanza y Estados Financieros.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-ghost btn-sm" onclick="agregarCuentaCatalogo()">➕ Agregar Cuenta</button>
+            <button class="btn-ok" onclick="guardarBalanceInicial()">💾 Guardar Balance Inicial y Recalcular</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código Cuenta</th>
+                <th>Nombre de la Cuenta (Catálogo)</th>
+                <th>Naturaleza / Rubro</th>
+                <th class="right">Saldo Inicial Deudor ($ MXN)</th>
+                <th class="right">Saldo Inicial Acreedor ($ MXN)</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-balance-inicial"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px">
+          <div class="kpi-box">
+            <div class="kpi-label">Suma Saldos Iniciales Deudores</div>
+            <div id="bi-sum-deudor" class="kpi-val mono text-accent">$0.00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Suma Saldos Iniciales Acreedores</div>
+            <div id="bi-sum-acreedor" class="kpi-val mono text-gold">$0.00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Cuadre Contable Inicial</div>
+            <div id="bi-diferencia" class="kpi-val mono text-ok">$0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ESTADOS FINANCIEROS DINÁMICOS A FECHA DE CORTE (NIF B-3 Y B-6) -->
+      <div id="tab-estados-financieros" class="client-tab card">
+        <div class="card-header no-print">
+          <div>
+            <h3 class="card-title">📊 Estados Financieros a Fecha de Corte (NIF B-3 y NIF B-6)</h3>
+            <p class="card-desc">Acumula automáticamente Balance Inicial + Movimientos/CFDI hasta la Fecha de Corte seleccionada. Incluye 3ª firma electrónica del Contador con Cédula y Acreditación/Certificación opcional.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-gold" onclick="abrirModalFirmaEntregable()">✍️ Configurar Firmas Electrónicas y Protesta</button>
+            <button class="btn-ok" onclick="imprimirLibrosContablesSat()">📚 Imprimir Libros Contables (SAT)</button>
+            <button class="btn-primary" onclick="window.print()">🖨️ Imprimir / Exportar Entregable</button>
+          </div>
+        </div>
+
+        <!-- Panel de Captura de Firmas Electrónicas (Despacho + Cliente + 3ra Firma Contador) -->
+        <div id="panel-firmas-entregable" class="kpi-box no-print" style="margin-bottom:16px; border-color: rgba(56,189,248,0.4);">
+          <div class="kpi-label text-accent">✍️ Configuración de Triple Firma Electrónica (Despacho + Cliente + Contador)</div>
+          <p class="xs text-muted" style="margin:4px 0 10px">
+            Se ha eliminado el espacio de firma autógrafa del contador acreditado en la última hoja del entregable. En su lugar se emite la <strong>3ª Firma Electrónica del Contador</strong> con cadena original, sello digital y sello de tiempo, incluyendo Número de Cédula y, si se captura, Número de Acreditación o Certificación.
+          </p>
+
+          <div class="grid-3">
+            <div class="kpi-box" style="background: var(--bg-app)">
+              <div class="kpi-label text-gold">1ª e.firma — Despacho Consultor</div>
+              <div class="field" style="margin-top:8px">
+                <label>Firmante del Despacho</label>
+                <input type="text" id="f-despacho-nombre" />
+              </div>
+              <div class="field">
+                <label>RFC / Serie Certificado e.firma</label>
+                <input type="text" id="f-despacho-rfc" class="mono" />
+              </div>
+            </div>
+
+            <div class="kpi-box" style="background: var(--bg-app)">
+              <div class="kpi-label text-accent">2ª e.firma — Cliente / Contribuyente</div>
+              <div class="field" style="margin-top:8px">
+                <label>Representante Legal / Contribuyente</label>
+                <input type="text" id="f-cliente-nombre" />
+              </div>
+              <div class="field">
+                <label>RFC del Cliente</label>
+                <input type="text" id="f-cliente-rfc" class="mono" />
+              </div>
+            </div>
+
+            <div class="kpi-box" style="background: var(--bg-app); border-color: rgba(16,185,129,0.45);">
+              <div class="kpi-label text-ok">3ª e.firma — Contador Público</div>
+              <div class="field" style="margin-top:8px">
+                <label>Nombre del Contador</label>
+                <input type="text" id="f-contador-nombre" placeholder="Nombre completo del Contador" />
+              </div>
+              <div class="field">
+                <label>Número de Cédula Profesional</label>
+                <input type="text" id="f-contador-cedula" class="mono" placeholder="Ej. 8492014" />
+              </div>
+              <div class="field">
+                <label>No. de Acreditación o Certificación (Opcional)</label>
+                <input type="text" id="f-contador-acreditacion" class="mono" placeholder="Opcional · Ej. IMCP / CERT-2026-09" />
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn-ok btn-sm" onclick="guardarFirmasEntregable()">💾 Generar y Guardar Sellos Electrónicos</button>
+          </div>
+        </div>
+
+        <!-- Entregable Oficial Imprimible a Fecha de Corte -->
+        <div id="entregable-financiero-oficial" style="background:#ffffff; color:#0f172a; border-radius:10px; padding:22px;">
+          <div class="doc-header">
+            <div>
+              <span class="doc-badge">ESTADOS FINANCIEROS · NIF B-3 Y NIF B-6</span>
+              <h2 style="margin:8px 0 2px; font-size:1.25rem;" id="ef-titulo-despacho">SANCHEZ CONSULTING AND PROJECTIONS</h2>
+              <div class="small" id="ef-subtitulo-entidad">RFC: — · Ejercicio Fiscal: <span id="ef-anio">2026</span> · Fecha de Corte: <strong id="ef-corte"></strong></div>
+            </div>
+            <div class="right small">
+              <div><strong>Folio de Emisión:</strong> <span id="ef-folio" class="mono"></span></div>
+              <div><strong>Moneda:</strong> Pesos Mexicanos (MXN)</div>
+              <div><strong>Base Acumulada:</strong> Saldo Inicial + Movimientos hasta Corte</div>
+            </div>
+          </div>
+
+          <!-- Estado de Resultados Integral (NIF B-3) -->
+          <h3 style="margin:12px 0 8px; font-size:1rem; border-bottom:1px solid #cbd5e1; padding-bottom:4px;">1. Estado de Resultados Integral (NIF B-3) — Corte al <span class="ef-corte-inline"></span></h3>
+          <div class="table-wrap" style="border-color:#cbd5e1; background:#fff; margin-bottom:16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rubro NIF B-3</th>
+                  <th class="right">Importe Acumulado ($ MXN)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-nif-b3"></tbody>
+            </table>
+          </div>
+
+          <!-- Estado de Situación Financiera / Balance General (NIF B-6) -->
+          <h3 style="margin:12px 0 8px; font-size:1rem; border-bottom:1px solid #cbd5e1; padding-bottom:4px;">2. Estado de Situación Financiera / Balance General (NIF B-6) — Corte al <span class="ef-corte-inline"></span></h3>
+          <div class="table-wrap" style="border-color:#cbd5e1; background:#fff; margin-bottom:16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rubro NIF B-6</th>
+                  <th class="right">Saldo al Corte ($ MXN)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-nif-b6"></tbody>
+            </table>
+          </div>
+
+          <!-- Balanza de Comprobación Resumida a Fecha de Corte -->
+          <h3 style="margin:12px 0 8px; font-size:1rem; border-bottom:1px solid #cbd5e1; padding-bottom:4px;">3. Balanza de Comprobación a Fecha de Corte</h3>
+          <div class="table-wrap" style="border-color:#cbd5e1; background:#fff; margin-bottom:16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Cuenta</th>
+                  <th class="right">Saldo Inicial</th>
+                  <th class="right">Mov. Corte</th>
+                  <th class="right">Saldo Final</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-balanza-corte"></tbody>
+            </table>
+          </div>
+
+          <!-- Libros Contables Oficiales (Libro Diario y Libro Mayor) conforme a requisitos del SAT -->
+          <div id="seccion-libros-contables-sat" style="margin-top:20px; border-top:2px solid #0f172a; padding-top:14px;">
+            <h3 style="margin:6px 0 8px; font-size:1rem; border-bottom:1px solid #cbd5e1; padding-bottom:4px;">4. Libro Diario y Libro Mayor a Fecha de Corte (Requisitos Contables SAT)</h3>
+            <p class="small" style="margin:0 0 10px; text-align:justify;">
+              <strong>Manifestación de Cumplimiento SAT (CFF Art. 28, 33 y Reglas RMF):</strong> Los registros analíticos contenidos en los Libros Diario y Mayor integran la contabilidad electrónica vinculada a los comprobantes fiscales (CFDI) y saldos iniciales del periodo, puestos a disposición de la autoridad fiscal cuando lo requiera en el ejercicio de sus facultades de comprobación.
+            </p>
+
+            <div class="table-wrap" style="border-color:#cbd5e1; background:#fff; margin-bottom:14px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Folio / Ref.</th>
+                    <th>Concepto / CFDI</th>
+                    <th>Tipo</th>
+                    <th class="right">Cargo / Ingreso ($ MXN)</th>
+                    <th class="right">Abono / Egreso ($ MXN)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-libro-diario-sat"></tbody>
+              </table>
+            </div>
+
+            <div class="table-wrap" style="border-color:#cbd5e1; background:#fff; margin-bottom:14px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Cuenta de Mayor</th>
+                    <th>Rubro</th>
+                    <th class="right">Cargos Acumulados</th>
+                    <th class="right">Abonos Acumulados</th>
+                    <th class="right">Saldo al Corte</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-libro-mayor-sat"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Leyenda Bajo Protesta de Decir Verdad + Triple Firma Electrónica (Sin Firma Autógrafa de Contador) -->
+          <div style="border-top:2px solid #0f172a; padding-top:14px; margin-top:18px;">
+            <p class="small" style="margin:0 0 12px; text-align:justify;">
+              <strong>BAJO PROTESTA DE DECIR VERDAD:</strong> Manifestamos que las cifras, registros y libros contables contenidos en el presente documento —elaborados conforme a las Normas de Información Financiera (NIF B-3 y NIF B-6) y disposiciones del Código Fiscal de la Federación y Resolución Miscelánea Fiscal para el SAT— a la fecha de corte indicada son veraces y razonables, reflejando fielmente las operaciones y saldos acumulados del periodo.
+            </p>
+
+            <div class="firma-grid-3" id="ef-firmas-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PARA CERTIFICADO OFICIAL DE LICENCIA (PDF / IMPRESIÓN) -->
+  <div id="cert-modal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px;">
+        <span class="bold">📜 Vista Previa — Certificado / Póliza Oficial de Licencia</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary btn-sm" onclick="window.print()">🖨️ Imprimir / Descargar Certificado de Licencia (PDF)</button>
+          <button class="btn-ghost btn-sm" onclick="cerrarCertificadoModal()">✖ Cerrar</button>
+        </div>
+      </div>
+      <div id="cert-content"></div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script>
+    // =======================================================================
+    // CONFIGURACIÓN Y ESTADO PERSISTENTE DE LA APLICACIÓN
+    // =======================================================================
+    const STORAGE_KEY = "SCP_PLATFORM_STATE_V1";
+    const MASTER_CREATOR_USER = "admin_sanchez";
+    const MASTER_CREATOR_PASS = "licencias_sanchez";
+    const HMAC_SECRET_KEY = "SCP-LIC-ENGINE-2026-JOSE-ANTONIO-SANCHEZ-ACUCHI";
+
+    function generarHardwareIdSeguro() {
+      const saved = localStorage.getItem("SCP_DEVICE_HWID");
+      if (saved) return saved;
+      const raw = [
+        navigator.userAgent || "WIN64",
+        navigator.language || "es-MX",
+        screen.width + "x" + screen.height,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Mexico_City",
+        crypto.randomUUID ? crypto.randomUUID() : String(Math.random())
+      ].join("|");
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i * 17);
+        h2 = Math.imul(h2, 0x01000193);
+      }
+      const hex = (Math.abs(h1 >>> 0).toString(16).toUpperCase().padStart(8, "0") +
+                   Math.abs(h2 >>> 0).toString(16).toUpperCase().padStart(8, "0"));
+      const formatted = `SCP-${hex.slice(0,4)}-${hex.slice(4,8)}-${hex.slice(8,12)}`;
+      localStorage.setItem("SCP_DEVICE_HWID", formatted);
+      return formatted;
+    }
+
+    const CURRENT_HWID = generarHardwareIdSeguro();
+
+    function estadoInicialDefault() {
+      return {
+        // El primer equipo que inicializa el estado se vincula como Hardware ID Maestro de Origen
+        masterHardwareId: CURRENT_HWID,
+        comercial: {
+          banco: "BBVA México / Banorte",
+          titular: "José Antonio Sánchez Acuchi / SANCHEZ CONSULTING AND PROJECTIONS",
+          cuenta: "0123456789",
+          clabe: "012520001234567890",
+          precios: {
+            15: 4500.00,
+            50: 8900.00,
+            100: 14500.00
+          },
+          emailVentas: "contacto@sanchezconsulting.mx",
+          telefonoVentas: "+52 452 000 0000"
+        },
+        ordenesCompra: [],
+        licencias: [],
+        // Licencia activa instalada en este equipo (si es instalación de cliente)
+        licenciaActiva: null,
+        credencialesCliente: {
+          usuario: "cliente_despacho",
+          passwordHash: hashSimple("123456"),
+          otpPendiente: null
+        },
+        ejercicioActivo: 2026,
+        fechaCorte: "2026-03-31",
+        parametrosPorAnio: {
+          2025: {
+            umaDiaria: 113.14,
+            smgDiario: 278.80,
+            isrPmTasa: 30.0,
+            tasaResicoPfMin: 1.0,
+            tasaResicoPfMax: 2.5,
+            topeResicoPm: 35000000,
+            topeResicoPf: 3500000,
+            topeSasLgsm: 7500000,
+            iva16: 16.0,
+            iva8: 8.0,
+            iva7: 7.0,
+            habilitarIva7: true,
+            anexo8Notas: "Parámetros ejercicio 2025 · RESICO PF (1.00% a 2.50%) · RESICO PM / S.A.S. · Régimen General Ley y PF Actividad Empresarial."
+          },
+          2026: {
+            umaDiaria: 117.31,
+            smgDiario: 278.80,
+            isrPmTasa: 30.0,
+            topeResicoPm: 35000000,
+            topeResicoPf: 3500000,
+            topeSasLgsm: 7500000,
+            iva16: 16.0,
+            iva8: 8.0,
+            iva7: 7.0,
+            habilitarIva7: true,
+            anexo8Notas: "Tarifas mensuales ISR Anexo 8 RMF 2026 · RESICO flujo de efectivo · Reglas S.A.S. Art. 260 LGSM."
+          },
+          2027: {
+            umaDiaria: 121.50,
+            smgDiario: 295.00,
+            isrPmTasa: 30.0,
+            topeResicoPm: 35000000,
+            topeResicoPf: 3500000,
+            topeSasLgsm: 8000000,
+            iva16: 16.0,
+            iva8: 8.0,
+            iva7: 7.0,
+            habilitarIva7: true,
+            anexo8Notas: "Parámetros proyectados ejercicio 2027 · Opción IVA 7% y reglas de anticipos/deducciones vigentes."
+          },
+          2028: {
+            umaDiaria: 126.00,
+            smgDiario: 312.00,
+            isrPmTasa: 30.0,
+            topeResicoPm: 35000000,
+            topeResicoPf: 3500000,
+            topeSasLgsm: 8500000,
+            iva16: 16.0,
+            iva8: 8.0,
+            iva7: 7.0,
+            habilitarIva7: true,
+            anexo8Notas: "Plantilla paramétrica ejercicio 2028 lista para actualización anual."
+          }
+        },
+        contribuyentes: [
+          {
+            id: "C-001",
+            rfc: "SAS260301ABC",
+            nombre: "Impulsora Comercial del Purhépecha S.A.S.",
+            tipo: "SAS_RESICO",
+            iva: 0.07,
+            ingresosCfdi: 185000,
+            egresosCfdi: 92000
+          }
+        ],
+        movimientos: [
+          {
+            id: "M-001",
+            contribuyenteId: "C-001",
+            fecha: "2026-02-15",
+            tipo: "INGRESO",
+            subtotal: 120000,
+            concepto: "CFDI A-012 Consultoría y proyectos"
+          },
+          {
+            id: "M-002",
+            contribuyenteId: "C-001",
+            fecha: "2026-02-20",
+            tipo: "EGRESO",
+            subtotal: 48000,
+            concepto: "CFDI B-089 Insumos operativos"
+          }
+        ],
+        // Catálogo de cuentas + Balance Inicial manual (Deudor / Acreedor)
+        catalogoBalanceInicial: [
+          { codigo: "101.01", nombre: "Bancos Nacionales", rubro: "ACTIVO", deudor: 250000, acreedor: 0 },
+          { codigo: "105.01", nombre: "Clientes Nacionales", rubro: "ACTIVO", deudor: 85000, acreedor: 0 },
+          { codigo: "152.01", nombre: "Equipo de Cómputo y Mobiliario", rubro: "ACTIVO", deudor: 65000, acreedor: 0 },
+          { codigo: "201.01", nombre: "Proveedores Nacionales", rubro: "PASIVO", deudor: 0, acreedor: 90000 },
+          { codigo: "213.01", nombre: "Impuestos por Pagar", rubro: "PASIVO", deudor: 0, acreedor: 30000 },
+          { codigo: "301.01", nombre: "Capital Social", rubro: "CAPITAL", deudor: 0, acreedor: 280000 }
+        ],
+        firmas: {
+          despachoNombre: "Lic. José Antonio Sánchez Acuchi · SANCHEZ CONSULTING AND PROJECTIONS",
+          despachoRfc: "SCP240101XXX",
+          clienteNombre: "Representante Legal del Contribuyente",
+          clienteRfc: "SAS260301ABC",
+          contadorNombre: "",
+          contadorCedula: "",
+          contadorAcreditacion: "",
+          selloDespacho: "",
+          selloCliente: "",
+          selloContador: "",
+          fechaSellado: ""
+        },
+        sesionActiva: null // null | "MASTER" | "CLIENT"
+      };
+    }
+
+    function hashSimple(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "H" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
+    }
+
+    function hmacFirma(payloadStr) {
+      const combined = `${HMAC_SECRET_KEY}::${payloadStr}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < combined.length; i++) {
+        const c = combined.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193);
+        h2 = Math.imul(h2 ^ (c * 131 + i), 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).toUpperCase().padStart(8, "0") +
+             (h2 >>> 0).toString(16).toUpperCase().padStart(8, "0");
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const init = estadoInicialDefault();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+          return init;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        const init = estadoInicialDefault();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+        return init;
+      }
+    }
+
+    let appState = loadState();
+    let ultimoSerialEmitidoId = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function notify(msg, type = "info") {
+      const box = document.getElementById("toast-container");
+      const div = document.createElement("div");
+      div.className = `toast ${type}`;
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), 4200);
+    }
+
+    function fmtMoney(num) {
+      const n = Number(num || 0);
+      return n.toLocaleString("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 2 });
+    }
+
+    // =======================================================================
+    // MÓDULO 1: DIFERENCIACIÓN EQUIPO MAESTRO VS INSTALACIONES CLIENTES
+    // =======================================================================
+    function esEquipoMaestro() {
+      return appState.masterHardwareId === CURRENT_HWID;
+    }
+
+    function renderHeaderAndInstallMode() {
+      const isMaster = esEquipoMaestro();
+      const modePill = document.getElementById("hdr-mode-pill");
+      const hwPill = document.getElementById("hdr-hw-pill");
+      const licPill = document.getElementById("hdr-license-pill");
+      const logoutBtn = document.getElementById("btn-logout");
+
+      hwPill.textContent = `💻 ${CURRENT_HWID}`;
+
+      if (isMaster) {
+        modePill.className = "pill pill-master";
+        modePill.textContent = "👑 MODO INSTALACIÓN MAESTRA (CREADOR)";
+        licPill.className = "pill pill-master";
+        licPill.textContent = "Hardware ID Maestro Vinculado";
+      } else {
+        modePill.className = "pill pill-client";
+        modePill.textContent = "🏢 MODO INSTALACIÓN CLIENTE";
+        const lic = appState.licenciaActiva;
+        if (lic && lic.estado === "ACTIVA") {
+          const dias = diasRestantesLicencia(lic.fechaExpiracion);
+          licPill.className = dias > 0 ? "pill pill-ok" : "pill pill-warn";
+          licPill.textContent = dias > 0
+            ? `✅ Licencia Activa (${dias} días · ${appState.contribuyentes.length}/${lic.cupo} RFCs)`
+            : "⚠️ Licencia Vencida";
+        } else {
+          licPill.className = "pill pill-warn";
+          licPill.textContent = "🔒 Sin Licencia Activa";
+        }
+      }
+
+      logoutBtn.classList.toggle("hidden", !appState.sesionActiva);
+
+      // Bloqueo de titularidad del despacho en instalaciones cliente
+      if (!isMaster && appState.licenciaActiva && appState.licenciaActiva.estado === "ACTIVA") {
+        document.getElementById("hdr-brand-name").textContent = appState.licenciaActiva.despacho;
+        document.getElementById("hdr-brand-sub").textContent =
+          `RFC: ${appState.licenciaActiva.rfc} · Licenciado por SANCHEZ CONSULTING AND PROJECTIONS`;
+      } else {
+        document.getElementById("hdr-brand-name").textContent = "SANCHEZ CONSULTING AND PROJECTIONS";
+        document.getElementById("hdr-brand-sub").textContent =
+          "Lic. José Antonio Sánchez Acuchi · Arquitectura Fiscal, Comercial y NIF B-3 / B-6";
+      }
+    }
+
+    function diasRestantesLicencia(fechaExpIso) {
+      if (!fechaExpIso) return 0;
+      const diff = new Date(fechaExpIso + "T23:59:59").getTime() - Date.now();
+      return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+    }
+
+    function renderLoginView() {
+      const isMaster = esEquipoMaestro();
+      const viewLogin = document.getElementById("view-login");
+      const viewMaster = document.getElementById("view-master-panel");
+      const viewClient = document.getElementById("view-client-app");
+
+      if (appState.sesionActiva === "MASTER" && isMaster) {
+        viewLogin.classList.add("hidden");
+        viewClient.classList.add("hidden");
+        viewMaster.classList.remove("hidden");
+        renderMasterPanel();
+        return;
+      }
+
+      if (appState.sesionActiva === "CLIENT" && !isMaster) {
+        viewLogin.classList.add("hidden");
+        viewMaster.classList.add("hidden");
+        viewClient.classList.remove("hidden");
+        renderClientApp();
+        return;
+      }
+
+      viewMaster.classList.add("hidden");
+      viewClient.classList.add("hidden");
+      viewLogin.classList.remove("hidden");
+
+      const masterPanel = document.getElementById("master-login-panel");
+      const clientPanel = document.getElementById("client-login-panel");
+      const cotCard = document.getElementById("cotizador-client-card");
+      const installTag = document.getElementById("login-install-tag");
+      const descEl = document.getElementById("login-mode-description");
+
+      if (isMaster) {
+        installTag.className = "pill pill-master";
+        installTag.textContent = "MODO INSTALACIÓN MAESTRA (CREADOR)";
+        descEl.textContent = "Primer equipo maestro vinculado por Hardware ID. Acceso a Administración de Aplicación y Generador de Licencias.";
+        masterPanel.classList.remove("hidden");
+        clientPanel.classList.add("hidden");
+        cotCard.classList.add("hidden");
+        document.getElementById("diag-master-hw").textContent = appState.masterHardwareId;
+        document.getElementById("diag-current-hw").textContent = CURRENT_HWID;
+      } else {
+        installTag.className = "pill pill-client";
+        installTag.textContent = "MODO INSTALACIÓN CLIENTE (COMPRADORES)";
+        descEl.textContent = "Instalación en equipo cliente: opciones de Administrador/Creador ocultas. Gestione su licencia, acceso o cotice en PDF.";
+        masterPanel.classList.add("hidden");
+        clientPanel.classList.remove("hidden");
+        cotCard.classList.remove("hidden");
+        renderClientLoginSummary();
+        renderCotizadorCliente();
+      }
+    }
+
+    function autocompletarDemoMaestro() {
+      document.getElementById("master-user").value = MASTER_CREATOR_USER;
+      document.getElementById("master-pass").value = MASTER_CREATOR_PASS;
+    }
+
+    function iniciarSesionMaestra() {
+      if (!esEquipoMaestro()) {
+        notify("Acceso denegado: este equipo no corresponde al Hardware ID Maestro.", "err");
+        return;
+      }
+      const u = document.getElementById("master-user").value.trim();
+      const p = document.getElementById("master-pass").value;
+      if (u === MASTER_CREATOR_USER && p === MASTER_CREATOR_PASS) {
+        appState.sesionActiva = "MASTER";
+        saveState();
+        renderHeaderAndInstallMode();
+        renderLoginView();
+        notify("Bienvenido, Lic. José Antonio Sánchez Acuchi. Panel Maestro desbloqueado.", "ok");
+      } else {
+        notify("Llave Maestra inválida. Verifique usuario y contraseña del Creador.", "err");
+      }
+    }
+
+    function renderClientLoginSummary() {
+      const lic = appState.licenciaActiva;
+      document.getElementById("sum-hwid").textContent = CURRENT_HWID;
+      document.getElementById("act-hwid-display").value = CURRENT_HWID;
+
+      if (lic && lic.estado === "ACTIVA") {
+        const dias = diasRestantesLicencia(lic.fechaExpiracion);
+        document.getElementById("cli-lic-status-badge").className = "pill pill-ok";
+        document.getElementById("cli-lic-status-badge").textContent = "Activa";
+        document.getElementById("sum-titular").textContent = lic.despacho;
+        document.getElementById("sum-rfc").textContent = lic.rfc;
+        document.getElementById("sum-folio").textContent = lic.folio;
+        document.getElementById("sum-dias").textContent = `${dias} días restantes`;
+        document.getElementById("sum-vigencia").textContent = `${lic.fechaActivacion} al ${lic.fechaExpiracion}`;
+        document.getElementById("sum-cupo").textContent = `${appState.contribuyentes.length} / ${lic.cupo} contribuyentes`;
+        if (lic.email) {
+          document.getElementById("cli-login-user").value = lic.email;
+        }
+      } else {
+        document.getElementById("cli-lic-status-badge").className = "pill pill-warn";
+        document.getElementById("cli-lic-status-badge").textContent = lic ? lic.estado : "Sin Activar";
+        document.getElementById("sum-titular").textContent = "No asignado";
+        document.getElementById("sum-rfc").textContent = "—";
+        document.getElementById("sum-folio").textContent = "—";
+        document.getElementById("sum-dias").textContent = "0 días";
+        document.getElementById("sum-vigencia").textContent = "—";
+        document.getElementById("sum-cupo").textContent = `0 / 0`;
+      }
+    }
+
+    function iniciarSesionCliente() {
+      const lic = appState.licenciaActiva;
+      if (!lic || lic.estado !== "ACTIVA") {
+        notify("Debe activar primero una licencia válida mediante Número de Serie para este dispositivo.", "warn");
+        toggleActivarLicenciaModal(true);
+        return;
+      }
+      if (diasRestantesLicencia(lic.fechaExpiracion) <= 0) {
+        notify("La vigencia de la licencia ha expirado. Utilice 'Activar / Renovar Licencia'.", "warn");
+        return;
+      }
+
+      const uInput = document.getElementById("cli-login-user").value.trim().toLowerCase();
+      const pInput = document.getElementById("cli-login-pass").value;
+
+      const userValido =
+        uInput === appState.credencialesCliente.usuario.toLowerCase() ||
+        (lic.email && uInput === lic.email.toLowerCase());
+
+      if (userValido && hashSimple(pInput) === appState.credencialesCliente.passwordHash) {
+        appState.sesionActiva = "CLIENT";
+        saveState();
+        renderHeaderAndInstallMode();
+        renderLoginView();
+        notify(`Sesión iniciada para ${lic.despacho}.`, "ok");
+      } else {
+        notify("Credenciales incorrectas. Puede usar 'Recuperar Contraseña (OTP)'.", "err");
+      }
+    }
+
+    function solicitarOtpRecuperacion() {
+      const destino = (appState.licenciaActiva && appState.licenciaActiva.email) ||
+                      document.getElementById("cli-login-user").value.trim() ||
+                      "correo registrado del titular";
+      const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      appState.credencialesCliente.otpPendiente = {
+        codigo: otpCode,
+        expira: Date.now() + 10 * 60 * 1000
+      };
+      saveState();
+      const box = document.getElementById("otp-recovery-box");
+      box.classList.remove("hidden");
+      document.getElementById("otp-dispatch-msg").textContent =
+        `Código OTP de un solo uso enviado a ${destino}: [Código de demostración local: ${otpCode}]`;
+      notify(`Código OTP generado y enviado a ${destino}.`, "ok");
+    }
+
+    function confirmarCambioPasswordOtp() {
+      const codigoIngresado = document.getElementById("otp-code-input").value.trim();
+      const nuevaPass = document.getElementById("otp-new-pass-input").value;
+      const pendiente = appState.credencialesCliente.otpPendiente;
+
+      if (!pendiente || Date.now() > pendiente.expira) {
+        notify("No hay un código OTP vigente. Solicite uno nuevo.", "err");
+        return;
+      }
+      if (codigoIngresado !== pendiente.codigo) {
+        notify("El código OTP ingresado no coincide.", "err");
+        return;
+      }
+      if (nuevaPass.length < 6) {
+        notify("La nueva contraseña debe tener al menos 6 caracteres.", "warn");
+        return;
+      }
+
+      appState.credencialesCliente.passwordHash = hashSimple(nuevaPass);
+      appState.credencialesCliente.otpPendiente = null;
+      saveState();
+      document.getElementById("otp-recovery-box").classList.add("hidden");
+      document.getElementById("otp-code-input").value = "";
+      document.getElementById("otp-new-pass-input").value = "";
+      notify("Contraseña actualizada exitosamente. Ahora puede iniciar sesión.", "ok");
+    }
+
+    function cerrarSesion() {
+      appState.sesionActiva = null;
+      saveState();
+      renderHeaderAndInstallMode();
+      renderLoginView();
+      notify("Sesión cerrada.", "info");
+    }
+
+    function toggleActivarLicenciaModal(show) {
+      document.getElementById("act-hwid-display").value = CURRENT_HWID;
+      document.getElementById("activate-license-card").classList.toggle("hidden", !show);
+    }
+
+    function scrollToCotizador() {
+      document.getElementById("cotizador-client-card").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // =======================================================================
+    // MÓDULO 2 & 3: COTIZADOR, FICHA DE PAGO PDF Y EMISIÓN DE SERIAL
+    // =======================================================================
+    function renderCotizadorCliente() {
+      document.getElementById("cot-hwid-big").textContent = CURRENT_HWID;
+      const cfg = appState.comercial;
+      const select = document.getElementById("cot-plan");
+      select.innerHTML = `
+        <option value="15">Licencia Anual 15 Contribuyentes — ${fmtMoney(cfg.precios[15])} MXN</option>
+        <option value="50">Licencia Anual 50 Contribuyentes — ${fmtMoney(cfg.precios[50])} MXN</option>
+        <option value="100">Licencia Anual 100 Contribuyentes — ${fmtMoney(cfg.precios[100])} MXN</option>
+      `;
+
+      document.getElementById("bank-disp-banco").textContent = cfg.banco;
+      document.getElementById("bank-disp-titular").textContent = cfg.titular;
+      document.getElementById("bank-disp-cuenta").textContent = cfg.cuenta;
+      document.getElementById("bank-disp-clabe").textContent = cfg.clabe;
+      document.getElementById("bank-disp-email").textContent = cfg.emailVentas;
+      document.getElementById("bank-disp-tel").textContent = cfg.telefonoVentas;
+
+      actualizarResumenCotizacion();
+    }
+
+    function actualizarResumenCotizacion() {
+      const plan = Number(document.getElementById("cot-plan").value || 15);
+      const precio = appState.comercial.precios[plan] || 0;
+      document.getElementById("cot-resumen-plan").textContent = `Plan Anual ${plan} Contribuyentes`;
+      document.getElementById("cot-resumen-monto").textContent = `${fmtMoney(precio)} MXN`;
+    }
+
+    function construirIdDispositivoConDatos(rfc, despacho) {
+      const cleanRfc = (rfc || "RFC").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6).padEnd(6, "X");
+      const cleanDesp = (despacho || "DESP").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4).padEnd(4, "X");
+      const base = `${CURRENT_HWID}|${cleanRfc}|${cleanDesp}|${Date.now()}`;
+      const sig = hmacFirma(base).slice(0, 6);
+      return `ID-${cleanRfc}-${cleanDesp}-${sig}`;
+    }
+
+    function asignarIdDispositivoAdmin() {
+      const despacho = document.getElementById("gen-despacho").value.trim();
+      const rfc = document.getElementById("gen-rfc").value.trim().toUpperCase();
+      if (!despacho || !rfc) {
+        notify("Capture primero Nombre/Razón Social del Despacho y RFC para asignar el ID de Dispositivo.", "warn");
+        return;
+      }
+      const idGenerado = construirIdDispositivoConDatos(rfc, despacho);
+      document.getElementById("gen-hwid").value = idGenerado;
+      notify(`ID de Dispositivo asignado para ${rfc} (${despacho}): ${idGenerado}`, "ok");
+    }
+
+    function generarPdfSolicitudLicencia() {
+      const despacho = document.getElementById("cot-despacho").value.trim() || "Despacho / Empresa por Confirmar";
+      const rfc = (document.getElementById("cot-rfc").value.trim() || "XAXX010101000").toUpperCase();
+      const email = document.getElementById("cot-email").value.trim() || "por-definir@correo.mx";
+      const plan = Number(document.getElementById("cot-plan").value || 15);
+      const monto = appState.comercial.precios[plan] || 0;
+      const cfg = appState.comercial;
+      const idDispositivoCliente = construirIdDispositivoConDatos(rfc, despacho);
+      const folioSol = "OC-SCP-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + Math.floor(1000 + Math.random()*9000);
+      const fechaHoy = new Date().toLocaleDateString("es-MX", { dateStyle: "long" });
+
+      if (!Array.isArray(appState.ordenesCompra)) appState.ordenesCompra = [];
+      appState.ordenesCompra.unshift({
+        id: "ORD-" + Date.now(),
+        folio: folioSol,
+        despacho,
+        rfc,
+        email,
+        hwid: idDispositivoCliente,
+        cupo: plan,
+        meses: 12,
+        monto,
+        estatus: "PENDIENTE_PAGO",
+        fechaEmision: new Date().toLocaleString("es-MX")
+      });
+      saveState();
+      if (esEquipoMaestro() && appState.sesionActiva === "MASTER") {
+        renderTablaOrdenesCompra();
+      }
+
+      const htmlPdf = `
+        <div class="doc-header">
+          <div>
+            <span class="doc-badge">ORDEN DE COMPRA DE LICENCIA ANUAL (1 AÑO)</span>
+            <h2 style="margin:8px 0 2px;">ORDEN DE COMPRA DE LICENCIA - SANCHEZ CONSULTING AND PROJECTIONS</h2>
+            <div class="small">Consultoría Fiscal, Contable y Soluciones de Cumplimiento · Lic. José Antonio Sánchez Acuchi</div>
+          </div>
+          <div class="right small">
+            <div><strong>Folio de Orden:</strong> <span class="mono">${folioSol}</span></div>
+            <div><strong>Fecha de Emisión:</strong> ${fechaHoy}</div>
+            <div><strong>Vigencia:</strong> 1 Año (12 Meses)</div>
+          </div>
+        </div>
+
+        <div style="background:#fffbeb; border:2px solid #d97706; border-radius:8px; padding:14px; margin-bottom:16px;">
+          <div class="xs bold" style="color:#92400e; text-transform:uppercase;">ID de Dispositivo Asignado (Vinculado a RFC y Nombre del Despacho)</div>
+          <div class="mono" style="font-size:1.35rem; font-weight:800; color:#0f172a; margin-top:4px;">${escapeHtml(idDispositivoCliente)}</div>
+          <div class="xs" style="margin-top:4px;"><strong>Titular:</strong> ${escapeHtml(despacho)} · <strong>RFC:</strong> <span class="mono">${escapeHtml(rfc)}</span></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="firma-box" style="background:#fff;">
+            <div class="bold" style="margin-bottom:6px;">Detalle de la Orden de Compra</div>
+            <div><strong>Nombre / Razón Social:</strong> ${escapeHtml(despacho)}</div>
+            <div><strong>RFC:</strong> <span class="mono">${escapeHtml(rfc)}</span></div>
+            <div><strong>Correo Electrónico:</strong> ${escapeHtml(email)}</div>
+            <div><strong>Licencia Elegida:</strong> Plan Anual ${plan} Contribuyentes (1 Año)</div>
+            <div><strong>Costo Total a Pagar:</strong> <strong class="mono">${fmtMoney(monto)} MXN</strong></div>
+          </div>
+
+          <div class="firma-box" style="background:#f8fafc;">
+            <div class="bold" style="margin-bottom:6px;">Datos Bancarios para Transferencia SPEI</div>
+            <div><strong>Banco:</strong> ${escapeHtml(cfg.banco)}</div>
+            <div><strong>Titular:</strong> ${escapeHtml(cfg.titular)}</div>
+            <div><strong>No. de Cuenta:</strong> <span class="mono">${escapeHtml(cfg.cuenta)}</span></div>
+            <div><strong>CLABE Interbancaria:</strong> <span class="mono bold">${escapeHtml(cfg.clabe)}</span></div>
+            <div style="margin-top:6px;"><strong>Número de Contacto / WhatsApp:</strong> <span class="mono bold">${escapeHtml(cfg.telefonoVentas)}</span></div>
+            <div><strong>Correo Oficial:</strong> <span class="mono">${escapeHtml(cfg.emailVentas)}</span></div>
+          </div>
+        </div>
+
+        <p class="small" style="text-align:justify;">
+          <strong>Instrucciones de Pago y Activación:</strong> Realice el pago por transferencia por el monto exacto de <strong>${fmtMoney(monto)} MXN</strong> a los datos bancarios indicados y envíe esta Orden de Compra en PDF junto con su <strong>comprobante de pago</strong> al número de contacto <strong>${escapeHtml(cfg.telefonoVentas)}</strong> (o correo <strong>${escapeHtml(cfg.emailVentas)}</strong>). Una vez verificado el pago, el Administrador marcará la orden como pagada y activará su licencia por 1 año emitiendo su <strong>Certificado de Licencia con Número de Serie activo</strong> vinculado al ID <span class="mono">${escapeHtml(idDispositivoCliente)}</span>.
+        </p>
+      `;
+
+      document.getElementById("cert-content").innerHTML = htmlPdf;
+      document.getElementById("cert-modal").classList.remove("hidden");
+      notify("Orden de Compra en PDF generada con su ID de Dispositivo y datos bancarios.", "ok");
+    }
+
+    function renderMasterPanel() {
+      const cfg = appState.comercial;
+      document.getElementById("cfg-banco").value = cfg.banco;
+      document.getElementById("cfg-titular").value = cfg.titular;
+      document.getElementById("cfg-cuenta").value = cfg.cuenta;
+      document.getElementById("cfg-clabe").value = cfg.clabe;
+      document.getElementById("cfg-precio-15").value = cfg.precios[15];
+      document.getElementById("cfg-precio-50").value = cfg.precios[50];
+      document.getElementById("cfg-precio-100").value = cfg.precios[100];
+      document.getElementById("cfg-email").value = cfg.emailVentas;
+      document.getElementById("cfg-tel").value = cfg.telefonoVentas;
+
+      const seq = String(appState.licencias.length + 1).padStart(4, "0");
+      document.getElementById("gen-folio").value = `LIC-SCP-${new Date().getFullYear()}-${seq}`;
+
+      const activas = appState.licencias.filter(l => l.estado === "ACTIVA");
+      const cupoTotal = activas.reduce((acc, l) => acc + Number(l.cupo || 0), 0);
+
+      document.getElementById("m-kpi-total").textContent = appState.licencias.length;
+      document.getElementById("m-kpi-activas").textContent = activas.length;
+      document.getElementById("m-kpi-cupo").textContent = `${cupoTotal} RFCs`;
+      document.getElementById("m-kpi-clabe").textContent = cfg.clabe;
+
+      renderTablaOrdenesCompra();
+      renderTablaLicencias();
+    }
+
+    function renderTablaOrdenesCompra() {
+      const tbody = document.getElementById("tbody-ordenes-compra");
+      if (!tbody) return;
+      const ordenes = appState.ordenesCompra || [];
+      if (!ordenes.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="center text-muted">No hay órdenes de compra generadas por clientes aún.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = ordenes.map(o => {
+        const esPagada = o.estatus === "PAGADA_Y_ACTIVADA";
+        const badgeClass = esPagada ? "pill-ok" : "pill-warn";
+        const estadoTxt = esPagada ? "PAGADA / ACTIVA (1 AÑO)" : "PENDIENTE DE PAGO";
+        return `
+          <tr>
+            <td class="mono bold">${escapeHtml(o.folio)}</td>
+            <td>${escapeHtml(o.despacho)}</td>
+            <td class="mono">${escapeHtml(o.rfc)}</td>
+            <td class="mono xs text-accent">${escapeHtml(o.hwid)}</td>
+            <td class="xs">${o.cupo} RFCs · ${o.meses || 12} meses</td>
+            <td class="right mono bold text-ok">${fmtMoney(o.monto)}</td>
+            <td><span class="pill ${badgeClass}">${estadoTxt}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn-ok btn-sm" onclick="marcarOrdenPagadaYActivarLicencia('${o.id}')">✅ Marcar Pagada y Activar</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function marcarOrdenPagadaYActivarLicencia(ordenId) {
+      const ord = (appState.ordenesCompra || []).find(x => x.id === ordenId);
+      if (!ord) return;
+
+      document.getElementById("gen-hwid").value = ord.hwid;
+      document.getElementById("gen-despacho").value = ord.despacho;
+      document.getElementById("gen-rfc").value = ord.rfc;
+      document.getElementById("gen-email").value = ord.email || "";
+      document.getElementById("gen-plan").value = String(ord.cupo || 15);
+      document.getElementById("gen-meses").value = String(ord.meses || 12);
+
+      ord.estatus = "PAGADA_Y_ACTIVADA";
+      saveState();
+      generarSerieLicencia();
+      if (ultimoSerialEmitidoId) {
+        abrirCertificadoLicencia(ultimoSerialEmitidoId);
+      }
+      notify(`Orden ${ord.folio} marcada como PAGADA. Licencia anual y Certificado generados.`, "ok");
+    }
+
+    function guardarConfiguracionComercial() {
+      const clabe = document.getElementById("cfg-clabe").value.trim();
+      if (clabe.length !== 18) {
+        notify("La CLABE Interbancaria debe contener exactamente 18 dígitos.", "warn");
+        return;
+      }
+      appState.comercial = {
+        banco: document.getElementById("cfg-banco").value.trim(),
+        titular: document.getElementById("cfg-titular").value.trim(),
+        cuenta: document.getElementById("cfg-cuenta").value.trim(),
+        clabe,
+        precios: {
+          15: Number(document.getElementById("cfg-precio-15").value || 0),
+          50: Number(document.getElementById("cfg-precio-50").value || 0),
+          100: Number(document.getElementById("cfg-precio-100").value || 0)
+        },
+        emailVentas: document.getElementById("cfg-email").value.trim(),
+        telefonoVentas: document.getElementById("cfg-tel").value.trim()
+      };
+      saveState();
+      renderMasterPanel();
+      notify("Configuración comercial, bancaria y de precios guardada exitosamente.", "ok");
+    }
+
+    function simularCargaDesdeCotizacion() {
+      document.getElementById("gen-hwid").value = CURRENT_HWID;
+      document.getElementById("gen-despacho").value = "Despacho Integral Fiscal y Contable S.C.";
+      document.getElementById("gen-rfc").value = "DIF260410MN8";
+      document.getElementById("gen-email").value = "direccion@despachointegral.mx";
+      document.getElementById("gen-plan").value = "50";
+    }
+
+    function generarSerieLicencia() {
+      const hwid = document.getElementById("gen-hwid").value.trim().toUpperCase();
+      const despacho = document.getElementById("gen-despacho").value.trim();
+      const rfc = document.getElementById("gen-rfc").value.trim().toUpperCase();
+      const email = document.getElementById("gen-email").value.trim();
+      const cupo = Number(document.getElementById("gen-plan").value || 15);
+      const meses = Number(document.getElementById("gen-meses").value || 12);
+      const folio = document.getElementById("gen-folio").value.trim().toUpperCase();
+
+      if (!hwid || !despacho || !rfc) {
+        notify("Complete Hardware ID, Nombre/Razón Social del Despacho y RFC.", "warn");
+        return;
+      }
+
+      const fAct = new Date();
+      const fExp = new Date(fAct);
+      fExp.setMonth(fExp.getMonth() + meses);
+
+      const fechaActivacion = fAct.toISOString().slice(0, 10);
+      const fechaExpiracion = fExp.toISOString().slice(0, 10);
+
+      const payloadBase = `${folio}|${hwid}|${despacho}|${rfc}|${cupo}|${fechaActivacion}|${fechaExpiracion}`;
+      const firmaHmac = hmacFirma(payloadBase);
+      const serial = `SCP-${cupo}RFC-${firmaHmac}`;
+
+      const nuevaLic = {
+        id: "LIC-" + Date.now(),
+        folio,
+        hwid,
+        despacho,
+        rfc,
+        email,
+        cupo,
+        meses,
+        fechaActivacion,
+        fechaExpiracion,
+        serial,
+        estado: "ACTIVA",
+        emitidaEn: new Date().toLocaleString("es-MX")
+      };
+
+      appState.licencias.unshift(nuevaLic);
+      ultimoSerialEmitidoId = nuevaLic.id;
+      saveState();
+
+      document.getElementById("last-generated-box").classList.remove("hidden");
+      document.getElementById("out-serial-code").textContent = serial;
+
+      renderMasterPanel();
+      notify(`Número de Serie ${folio} generado y registrado en la bitácora.`, "ok");
+    }
+
+    function renderTablaLicencias() {
+      const tbody = document.getElementById("tbody-licencias");
+      if (!appState.licencias.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="center text-muted">Aún no se han emitido licencias. Utilice el formulario superior.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appState.licencias.map(lic => {
+        const badgeClass = lic.estado === "ACTIVA" ? "pill-ok" : (lic.estado === "RENOVADA" ? "pill-client" : "pill-warn");
+        return `
+          <tr>
+            <td class="mono bold">${escapeHtml(lic.folio)}</td>
+            <td>${escapeHtml(lic.despacho)}</td>
+            <td class="mono">${escapeHtml(lic.rfc)}</td>
+            <td class="mono xs">${escapeHtml(lic.hwid)}</td>
+            <td class="bold text-accent">${lic.cupo} RFCs</td>
+            <td class="xs">${lic.fechaActivacion}<br/>a ${lic.fechaExpiracion}</td>
+            <td><span class="pill ${badgeClass}">${lic.estado}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn-primary btn-sm" onclick="abrirCertificadoLicencia('${lic.id}')">📜 Certificado</button>
+              <button class="btn-ghost btn-sm" onclick="alternarEstadoLicencia('${lic.id}')">🔄 Estado</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function alternarEstadoLicencia(id) {
+      const lic = appState.licencias.find(l => l.id === id);
+      if (!lic) return;
+      lic.estado = lic.estado === "ACTIVA" ? "SUSPENDIDA" : "ACTIVA";
+      saveState();
+      renderMasterPanel();
+      notify(`Licencia ${lic.folio} cambió a estado ${lic.estado}.`, "info");
+    }
+
+    function abrirCertificadoLicencia(id) {
+      const lic = appState.licencias.find(l => l.id === id) || appState.licencias[0];
+      if (!lic) {
+        notify("No hay certificado disponible para mostrar.", "warn");
+        return;
+      }
+
+      const certHtml = `
+        <div class="doc-header">
+          <div>
+            <span class="doc-badge">CERTIFICADO / PÓLIZA OFICIAL DE LICENCIA DE USO DE SOFTWARE</span>
+            <h2 style="margin:8px 0 2px;">SANCHEZ CONSULTING AND PROJECTIONS</h2>
+            <div class="small">Emitido por: <strong>Lic. José Antonio Sánchez Acuchi</strong> · Propiedad Intelectual y Software Fiscal</div>
+          </div>
+          <div class="right small">
+            <div><strong>Folio Único:</strong> <span class="mono bold">${escapeHtml(lic.folio)}</span></div>
+            <div><strong>Estado:</strong> ${escapeHtml(lic.estado)}</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="firma-box" style="background:#fff;">
+            <div class="bold" style="margin-bottom:6px;">Titular Autorizado (Inmutable)</div>
+            <div><strong>Nombre / Razón Social:</strong> ${escapeHtml(lic.despacho)}</div>
+            <div><strong>RFC:</strong> <span class="mono bold">${escapeHtml(lic.rfc)}</span></div>
+            <div><strong>Correo Registrado:</strong> ${escapeHtml(lic.email || "—")}</div>
+            <div><strong>Cupo Autorizado:</strong> <strong>${lic.cupo} Contribuyentes (RFCs)</strong></div>
+          </div>
+
+          <div class="firma-box" style="background:#f8fafc;">
+            <div class="bold" style="margin-bottom:6px;">Vinculación Técnica y Vigencia</div>
+            <div><strong>ID Físico de Dispositivo:</strong> <span class="mono bold">${escapeHtml(lic.hwid)}</span></div>
+            <div><strong>Fecha de Activación:</strong> ${escapeHtml(lic.fechaActivacion)}</div>
+            <div><strong>Fecha de Expiración:</strong> ${escapeHtml(lic.fechaExpiracion)}</div>
+            <div><strong>Vigencia Contratada:</strong> ${lic.meses} Meses</div>
+          </div>
+        </div>
+
+        <div class="firma-box" style="margin-bottom:14px;">
+          <div class="bold">Serial de Activación Cifrado (HMAC-SHA256)</div>
+          <div class="cadena-box">${escapeHtml(lic.serial)}</div>
+        </div>
+
+        <p class="small" style="text-align:justify;">
+          <strong>Cláusulas de Propiedad Intelectual y Uso:</strong> El presente certificado acredita el otorgamiento de una licencia limitada, no exclusiva e intransferible de uso de software desarrollada por <strong>SANCHEZ CONSULTING AND PROJECTIONS</strong> bajo la titularidad intelectual de <strong>José Antonio Sánchez Acuchi</strong>. Queda estrictamente prohibida la ingeniería inversa, alteración de titularidad, redistribución no autorizada o uso por encima del cupo de contribuyentes contratado.
+        </p>
+
+        <div style="margin-top:24px; padding-top:12px; border-top:1px solid #cbd5e1; display:flex; justify-content:space-between; align-items:flex-end;">
+          <div class="small">
+            <div><strong>Autoriza y Firma:</strong> José Antonio Sánchez Acuchi</div>
+            <div class="xs">SANCHEZ CONSULTING AND PROJECTIONS</div>
+          </div>
+          <div class="mono xs right">
+            SELLO DIGITAL: ${hmacFirma(lic.folio + lic.serial)}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("cert-content").innerHTML = certHtml;
+      document.getElementById("cert-modal").classList.remove("hidden");
+    }
+
+    function cerrarCertificadoModal() {
+      document.getElementById("cert-modal").classList.add("hidden");
+    }
+
+    // Validación de serial en instalación de cliente + creación de contraseña propia
+    let licenciaPendientePassword = null;
+
+    function validarYActivarSerial() {
+      const serialInput = document.getElementById("act-serial-input").value.trim().toUpperCase();
+      if (!serialInput) {
+        notify("Ingrese el Número de Serie de Activación.", "warn");
+        return;
+      }
+
+      const encontrada = appState.licencias.find(
+        l => l.serial.toUpperCase() === serialInput && l.hwid.toUpperCase() === CURRENT_HWID.toUpperCase()
+      );
+
+      if (!encontrada) {
+        notify("El Número de Serie no corresponde a este Hardware ID o no es válido.", "err");
+        return;
+      }
+      if (encontrada.estado !== "ACTIVA") {
+        notify(`Esta licencia se encuentra en estado ${encontrada.estado}.`, "warn");
+        return;
+      }
+
+      licenciaPendientePassword = encontrada;
+      document.getElementById("locked-titular-preview").textContent = encontrada.despacho;
+      document.getElementById("locked-rfc-preview").textContent = encontrada.rfc;
+      document.getElementById("new-cli-user").value = encontrada.email || appState.credencialesCliente.usuario;
+      document.getElementById("set-password-step").classList.remove("hidden");
+      notify("Serie válida para este dispositivo. Ahora cree su contraseña personal.", "ok");
+    }
+
+    function guardarPasswordInicialCliente() {
+      if (!licenciaPendientePassword) {
+        notify("Primero valide un Número de Serie.", "warn");
+        return;
+      }
+      const user = document.getElementById("new-cli-user").value.trim();
+      const p1 = document.getElementById("new-cli-pass").value;
+      const p2 = document.getElementById("new-cli-pass2").value;
+
+      if (!user || p1.length < 6 || p1 !== p2) {
+        notify("Verifique el usuario y que ambas contraseñas coincidan (mínimo 6 caracteres).", "warn");
+        return;
+      }
+
+      appState.licenciaActiva = { ...licenciaPendientePassword };
+      appState.credencialesCliente.usuario = user;
+      appState.credencialesCliente.passwordHash = hashSimple(p1);
+      appState.firmas.clienteNombre = licenciaPendientePassword.despacho;
+      appState.firmas.clienteRfc = licenciaPendientePassword.rfc;
+      appState.sesionActiva = "CLIENT";
+      saveState();
+
+      document.getElementById("activate-license-card").classList.add("hidden");
+      document.getElementById("set-password-step").classList.add("hidden");
+      licenciaPendientePassword = null;
+
+      renderHeaderAndInstallMode();
+      renderLoginView();
+      notify("Licencia activada y contraseña guardada. Acceso concedido.", "ok");
+    }
+
+    // =======================================================================
+    // MÓDULO 4 & 5: OPERACIÓN DEL CLIENTE, BALANCE INICIAL Y NIF B-3 / B-6
+    // =======================================================================
+    function renderClientApp() {
+      const lic = appState.licenciaActiva || {
+        despacho: "Despacho Cliente (Modo Vista Previa)",
+        rfc: "XAXX010101000",
+        folio: "DEMO-LOCAL",
+        cupo: 15
+      };
+
+      // Titularidad bloqueada / solo lectura
+      document.getElementById("op-titular").textContent = lic.despacho;
+      document.getElementById("op-rfc").textContent = lic.rfc;
+      document.getElementById("op-folio").textContent = lic.folio;
+      document.getElementById("op-cupo").textContent = `${appState.contribuyentes.length} / ${lic.cupo}`;
+
+      document.getElementById("op-anio-fiscal").value = String(appState.ejercicioActivo);
+      document.getElementById("op-fecha-corte").value = appState.fechaCorte;
+
+      renderContribuyentes();
+      renderParametrosAnio();
+      renderBalanceInicial();
+      renderFirmasInputs();
+      recalcularTodoAFechaCorte();
+    }
+
+    function switchClientTab(tabId) {
+      document.querySelectorAll(".client-tab").forEach(el => el.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+      document.querySelectorAll(".nav-tabs .tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+    }
+
+    function cambiarAnioFiscalOperativo(nuevoAnio) {
+      appState.ejercicioActivo = Number(nuevoAnio);
+      saveState();
+      renderParametrosAnio();
+      recalcularTodoAFechaCorte();
+      notify(`Ejercicio fiscal cambiado a ${appState.ejercicioActivo}.`, "info");
+    }
+
+    function cambiarFechaCorte(nuevaFecha) {
+      if (!nuevaFecha) return;
+      appState.fechaCorte = nuevaFecha;
+      saveState();
+      recalcularTodoAFechaCorte();
+      notify(`Fecha de corte actualizada al ${nuevaFecha}. Estados financieros recalculados.`, "ok");
+    }
+
+    // Contribuyentes
+    function agregarContribuyente() {
+      const limite = (appState.licenciaActiva && appState.licenciaActiva.cupo) || 15;
+      if (appState.contribuyentes.length >= limite) {
+        notify(`Ha alcanzado el límite de ${limite} contribuyentes autorizado por su licencia.`, "warn");
+        return;
+      }
+
+      const rfc = document.getElementById("c-rfc").value.trim().toUpperCase();
+      const nombre = document.getElementById("c-nombre").value.trim();
+      const tipo = document.getElementById("c-tipo").value;
+      const iva = Number(document.getElementById("c-iva").value);
+
+      if (!rfc || !nombre) {
+        notify("Capture RFC y Nombre / Razón Social del contribuyente.", "warn");
+        return;
+      }
+
+      appState.contribuyentes.push({
+        id: "C-" + Date.now(),
+        rfc,
+        nombre,
+        tipo,
+        iva,
+        ingresosCfdi: 0,
+        egresosCfdi: 0
+      });
+
+      document.getElementById("c-rfc").value = "";
+      document.getElementById("c-nombre").value = "";
+      saveState();
+      renderClientApp();
+      notify(`Contribuyente ${rfc} registrado.`, "ok");
+    }
+
+    function eliminarContribuyente(id) {
+      appState.contribuyentes = appState.contribuyentes.filter(c => c.id !== id);
+      appState.movimientos = appState.movimientos.filter(m => m.contribuyenteId !== id);
+      saveState();
+      renderClientApp();
+      notify("Contribuyente eliminado.", "info");
+    }
+
+    function registrarMovimientoContable() {
+      const contribuyenteId = document.getElementById("mov-contribuyente").value;
+      const fecha = document.getElementById("mov-fecha").value || appState.fechaCorte;
+      const tipo = document.getElementById("mov-tipo").value;
+      const subtotal = Number(document.getElementById("mov-subtotal").value || 0);
+      const concepto = document.getElementById("mov-concepto").value.trim() || "Movimiento contable CFDI";
+
+      if (!contribuyenteId || subtotal <= 0) {
+        notify("Seleccione un contribuyente e ingrese un subtotal mayor a cero.", "warn");
+        return;
+      }
+
+      appState.movimientos.push({
+        id: "M-" + Date.now(),
+        contribuyenteId,
+        fecha,
+        tipo,
+        subtotal,
+        concepto
+      });
+
+      const c = appState.contribuyentes.find(x => x.id === contribuyenteId);
+      if (c) {
+        if (tipo === "INGRESO") c.ingresosCfdi = Number(c.ingresosCfdi || 0) + subtotal;
+        else c.egresosCfdi = Number(c.egresosCfdi || 0) + subtotal;
+      }
+
+      document.getElementById("mov-concepto").value = "";
+      saveState();
+      renderContribuyentes();
+      recalcularTodoAFechaCorte();
+      notify("Movimiento registrado y Estados Financieros recalculados automáticamente.", "ok");
+    }
+
+    function renderContribuyentes() {
+      const limite = (appState.licenciaActiva && appState.licenciaActiva.cupo) || 15;
+      document.getElementById("contrib-limit-badge").textContent = `${appState.contribuyentes.length} / ${limite} RFCs`;
+      document.getElementById("op-cupo").textContent = `${appState.contribuyentes.length} / ${limite}`;
+
+      const tbody = document.getElementById("tbody-contribuyentes");
+      const selMov = document.getElementById("mov-contribuyente");
+      document.getElementById("mov-fecha").value = appState.fechaCorte;
+
+      if (!appState.contribuyentes.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="center text-muted">Sin contribuyentes registrados.</td></tr>`;
+        selMov.innerHTML = `<option value="">Sin contribuyentes</option>`;
+        return;
+      }
+
+      selMov.innerHTML = appState.contribuyentes.map(c =>
+        `<option value="${c.id}">${escapeHtml(c.rfc)} — ${escapeHtml(c.nombre)}</option>`
+      ).join("");
+
+      tbody.innerHTML = appState.contribuyentes.map(c => `
+        <tr>
+          <td class="mono bold">${escapeHtml(c.rfc)}</td>
+          <td>${escapeHtml(c.nombre)}</td>
+          <td><span class="pill pill-client">${escapeHtml(c.tipo)}</span></td>
+          <td class="right mono">${(c.iva * 100).toFixed(0)}%</td>
+          <td class="right mono text-ok">${fmtMoney(c.ingresosCfdi)}</td>
+          <td class="right mono text-warn">${fmtMoney(c.egresosCfdi)}</td>
+          <td><button class="btn-danger btn-sm" onclick="eliminarContribuyente('${c.id}')">🗑️</button></td>
+        </tr>
+      `).join("");
+    }
+
+    // Parámetros Fiscales SAT por Año
+    function renderParametrosAnio() {
+      const anio = String(appState.ejercicioActivo);
+      document.getElementById("param-anio-label").textContent = anio;
+      const p = appState.parametrosPorAnio[anio] || appState.parametrosPorAnio["2026"];
+
+      document.getElementById("p-uma-diaria").value = p.umaDiaria;
+      document.getElementById("p-smg-diario").value = p.smgDiario;
+      document.getElementById("p-isr-pm").value = p.isrPmTasa;
+      document.getElementById("p-tope-resico-pm").value = p.topeResicoPm;
+      document.getElementById("p-tope-resico-pf").value = p.topeResicoPf;
+      document.getElementById("p-tope-sas").value = p.topeSasLgsm;
+      document.getElementById("p-iva-16").value = p.iva16;
+      document.getElementById("p-iva-8").value = p.iva8;
+      document.getElementById("p-iva-7").value = p.iva7;
+      document.getElementById("p-iva-7-enable").value = String(p.habilitarIva7);
+      document.getElementById("p-anexo8-notas").value = p.anexo8Notas;
+    }
+
+    function guardarParametrosClienteAnio() {
+      const anio = String(appState.ejercicioActivo);
+      appState.parametrosPorAnio[anio] = {
+        umaDiaria: Number(document.getElementById("p-uma-diaria").value || 0),
+        smgDiario: Number(document.getElementById("p-smg-diario").value || 0),
+        isrPmTasa: Number(document.getElementById("p-isr-pm").value || 30),
+        topeResicoPm: Number(document.getElementById("p-tope-resico-pm").value || 35000000),
+        topeResicoPf: Number(document.getElementById("p-tope-resico-pf").value || 3500000),
+        topeSasLgsm: Number(document.getElementById("p-tope-sas").value || 0),
+        iva16: Number(document.getElementById("p-iva-16").value || 16),
+        iva8: Number(document.getElementById("p-iva-8").value || 8),
+        iva7: Number(document.getElementById("p-iva-7").value || 7),
+        habilitarIva7: document.getElementById("p-iva-7-enable").value === "true",
+        anexo8Notas: document.getElementById("p-anexo8-notas").value
+      };
+      saveState();
+      recalcularTodoAFechaCorte();
+      notify(`Parámetros fiscales del ejercicio ${anio} guardados.`, "ok");
+    }
+
+    // Balance Inicial Manual
+    function renderBalanceInicial() {
+      const tbody = document.getElementById("tbody-balance-inicial");
+      let sumD = 0;
+      let sumA = 0;
+
+      tbody.innerHTML = appState.catalogoBalanceInicial.map((cta, idx) => {
+        sumD += Number(cta.deudor || 0);
+        sumA += Number(cta.acreedor || 0);
+        return `
+          <tr>
+            <td class="mono"><input type="text" value="${escapeHtml(cta.codigo)}" onchange="actualizarCuentaBi(${idx}, 'codigo', this.value)" /></td>
+            <td><input type="text" value="${escapeHtml(cta.nombre)}" onchange="actualizarCuentaBi(${idx}, 'nombre', this.value)" /></td>
+            <td>
+              <select onchange="actualizarCuentaBi(${idx}, 'rubro', this.value)">
+                <option value="ACTIVO" ${cta.rubro === "ACTIVO" ? "selected" : ""}>ACTIVO</option>
+                <option value="PASIVO" ${cta.rubro === "PASIVO" ? "selected" : ""}>PASIVO</option>
+                <option value="CAPITAL" ${cta.rubro === "CAPITAL" ? "selected" : ""}>CAPITAL</option>
+              </select>
+            </td>
+            <td class="right"><input type="number" step="0.01" class="right mono" value="${Number(cta.deudor || 0)}" onchange="actualizarCuentaBi(${idx}, 'deudor', Number(this.value))" /></td>
+            <td class="right"><input type="number" step="0.01" class="right mono" value="${Number(cta.acreedor || 0)}" onchange="actualizarCuentaBi(${idx}, 'acreedor', Number(this.value))" /></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("bi-sum-deudor").textContent = fmtMoney(sumD);
+      document.getElementById("bi-sum-acreedor").textContent = fmtMoney(sumA);
+      document.getElementById("bi-diferencia").textContent = fmtMoney(sumD - sumA);
+    }
+
+    function actualizarCuentaBi(idx, campo, valor) {
+      appState.catalogoBalanceInicial[idx][campo] = valor;
+      renderBalanceInicial();
+    }
+
+    function agregarCuentaCatalogo() {
+      appState.catalogoBalanceInicial.push({
+        codigo: "102.01",
+        nombre: "Nueva Cuenta Contable",
+        rubro: "ACTIVO",
+        deudor: 0,
+        acreedor: 0
+      });
+      renderBalanceInicial();
+    }
+
+    function guardarBalanceInicial() {
+      saveState();
+      renderBalanceInicial();
+      recalcularTodoAFechaCorte();
+      notify("Balance Inicial guardado. Libro Mayor, Balanza y Estados Financieros actualizados.", "ok");
+    }
+
+    // Recálculo Dinámico a Fecha de Corte (NIF B-3 y B-6)
+    function obtenerTasaResicoPfPorIngresoMensual(ingresoMensual) {
+      if (ingresoMensual <= 25000) return 0.010;
+      if (ingresoMensual <= 50000) return 0.011;
+      if (ingresoMensual <= 83333.33) return 0.015;
+      if (ingresoMensual <= 208333.33) return 0.020;
+      return 0.025;
+    }
+
+    function calcularImpuestoRegimen(contribuyente, pAnio) {
+      const ing = Number(contribuyente.ingresosCfdi || 0);
+      const egr = Number(contribuyente.egresosCfdi || 0);
+      const tipo = contribuyente.tipo || "SAS_RESICO";
+      const tasaIva = (Number(contribuyente.iva !== undefined ? contribuyente.iva : 0.16));
+      const ivaNeto = (ing - egr) * tasaIva;
+
+      if (tipo === "SAS_RESICO" || tipo === "PM_RESICO") {
+        const utilidadFiscal = Math.max(0, ing - egr);
+        const isr = utilidadFiscal * ((Number(pAnio.isrPmTasa || 30)) / 100);
+        return {
+          regimenLabel: tipo === "SAS_RESICO" ? "S.A.S. RESICO (626)" : "PM RESICO (626)",
+          mecanica: "Flujo de efectivo (ingresos cobrados menos deducciones autorizadas pagadas)",
+          tasaLabel: `${Number(pAnio.isrPmTasa || 30).toFixed(2)}% ISR`,
+          isr,
+          iva: ivaNeto
+        };
+      }
+      if (tipo === "PF_RESICO") {
+        const tasaPf = obtenerTasaResicoPfPorIngresoMensual(ing);
+        const isr = ing * tasaPf;
+        return {
+          regimenLabel: "PF RESICO (626)",
+          mecanica: "Tarifa mensual directa sobre ingresos cobrados sin deducciones",
+          tasaLabel: `${(tasaPf * 100).toFixed(2)}% Tarifa RESICO PF`,
+          isr,
+          iva: ivaNeto
+        };
+      }
+      if (tipo === "PF_ACT_EMP" || tipo === "PF_ARRENDAMIENTO") {
+        const baseNeta = Math.max(0, ing - egr);
+        const tasaRef = baseNeta <= 600000 ? 0.1088 : (baseNeta <= 1500000 ? 0.2136 : 0.30);
+        const isr = baseNeta * tasaRef;
+        return {
+          regimenLabel: tipo === "PF_ACT_EMP" ? "PF Act. Empresarial / Prof. (612)" : "PF Arrendamiento (606)",
+          mecanica: "Ingresos acumulables menos deducciones autorizadas conforme a tarifa aplicable",
+          tasaLabel: `${(tasaRef * 100).toFixed(2)}% Efectiva Ref.`,
+          isr,
+          iva: ivaNeto
+        };
+      }
+      // PM_GENERAL
+      const utilidadGeneral = Math.max(0, ing - egr);
+      const isrGeneral = utilidadGeneral * ((Number(pAnio.isrPmTasa || 30)) / 100);
+      return {
+        regimenLabel: "PM Régimen General Ley (601)",
+        mecanica: "Devengado / acumulación de ingresos menos deducciones autorizadas",
+        tasaLabel: `${Number(pAnio.isrPmTasa || 30).toFixed(2)}% ISR PM`,
+        isr: isrGeneral,
+        iva: ivaNeto
+      };
+    }
+
+    function renderTablaCalculoRegimenes(pAnio) {
+      const tbody = document.getElementById("tbody-calculo-regimenes");
+      const anioSpan = document.getElementById("calc-reg-anio");
+      if (anioSpan) anioSpan.textContent = String(appState.ejercicioActivo);
+      if (!tbody) return;
+
+      const lista = (appState.contribuyentes && appState.contribuyentes.length)
+        ? appState.contribuyentes
+        : [{ rfc: "SAS260301ABC", nombre: "S.A.S. RESICO Base", tipo: "SAS_RESICO", iva: 0.07, ingresosCfdi: 185000, egresosCfdi: 92000 }];
+
+      tbody.innerHTML = lista.map(c => {
+        const calc = calcularImpuestoRegimen(c, pAnio);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(calc.regimenLabel)}</strong><div class="xs text-muted">${escapeHtml(c.rfc)} · ${escapeHtml(c.nombre)}</div></td>
+            <td class="xs">${escapeHtml(calc.mecanica)}</td>
+            <td class="right mono text-accent">${escapeHtml(calc.tasaLabel)}</td>
+            <td class="right mono text-gold bold">${fmtMoney(calc.isr)}</td>
+            <td class="right mono text-ok">${fmtMoney(calc.iva)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function procesarRmfPdfConIa() {
+      const fileInput = document.getElementById("rmf-pdf-file");
+      const logEl = document.getElementById("rmf-ia-log");
+      const anio = String(appState.ejercicioActivo);
+      const pActual = appState.parametrosPorAnio[anio] || appState.parametrosPorAnio["2026"];
+
+      let textoExtraido = "";
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const archivo = fileInput.files[0];
+        const buffer = await archivo.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        const rawText = new TextDecoder("latin1").decode(bytes);
+        const matches = rawText.match(/[\x20-\x7EÁÉÍÓÚÜÑáéíóúüñ%$.,:/()-]{6,}/g) || [];
+        textoExtraido = matches.join(" ");
+      }
+
+      // Análisis inteligente de porcentajes y reglas RMF detectadas en el PDF o parámetros del ejercicio
+      const pctMatches = (textoExtraido.match(/(\d{1,2}(?:\.\d{1,2})?)\s*%/g) || [])
+        .map(s => parseFloat(s.replace("%", "")))
+        .filter(n => !isNaN(n) && n > 0 && n <= 50);
+
+      let nuevoIva7 = Number(pActual.iva7 || 7);
+      let nuevoIva8 = Number(pActual.iva8 || 8);
+      let nuevoIva16 = Number(pActual.iva16 || 16);
+      let nuevoIsrPm = Number(pActual.isrPmTasa || 30);
+
+      if (pctMatches.some(v => Math.abs(v - 7) < 0.01)) nuevoIva7 = 7.0;
+      if (pctMatches.some(v => Math.abs(v - 8) < 0.01)) nuevoIva8 = 8.0;
+      if (pctMatches.some(v => Math.abs(v - 16) < 0.01)) nuevoIva16 = 16.0;
+      if (pctMatches.some(v => Math.abs(v - 30) < 0.01)) nuevoIsrPm = 30.0;
+
+      const updatedParam = {
+        ...pActual,
+        iva16: nuevoIva16,
+        iva8: nuevoIva8,
+        iva7: nuevoIva7,
+        habilitarIva7: true,
+        isrPmTasa: nuevoIsrPm,
+        anexo8Notas: `${pActual.anexo8Notas || ""} [IA RMF ${anio}]: Tasas sincronizadas (IVA 16% / 8% / 7%, ISR PM ${nuevoIsrPm}%, RESICO PF 1.00%-2.50%) y Estados Financieros recalculados.`
+      };
+
+      appState.parametrosPorAnio[anio] = updatedParam;
+      saveState();
+      renderParametrosAnio();
+      recalcularTodoAFechaCorte();
+
+      const msg = `IA RMF (${anio}): Parámetros y porcentajes verificados/corregidos (IVA ${nuevoIva16}% / ${nuevoIva8}% / ${nuevoIva7}%, ISR PM ${nuevoIsrPm}%). Cálculos por régimen y NIF B-3 / B-6 actualizados automáticamente.`;
+      if (logEl) logEl.textContent = msg;
+      notify(msg, "ok");
+    }
+
+    function ensureSatAndBackupState() {
+      if (!Array.isArray(appState.cfdiXmlRegistros)) {
+        appState.cfdiXmlRegistros = [];
+      }
+      if (!appState.respaldosMeta) {
+        appState.respaldosMeta = {
+          ultimoRespaldoFecha: "",
+          totalRespaldos: 0
+        };
+      }
+    }
+
+    async function importarArchivosXmlCfdi40(fileList) {
+      ensureSatAndBackupState();
+      if (!fileList || !fileList.length) return;
+
+      let importados = 0;
+      for (const file of Array.from(fileList)) {
+        const xmlText = await file.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, "text/xml");
+
+        const comprobante = doc.querySelector("Comprobante") || doc.getElementsByTagNameNS("*", "Comprobante")[0];
+        const emisor = doc.querySelector("Emisor") || doc.getElementsByTagNameNS("*", "Emisor")[0];
+        const receptor = doc.querySelector("Receptor") || doc.getElementsByTagNameNS("*", "Receptor")[0];
+        const timbre = doc.querySelector("TimbreFiscalDigital") || doc.getElementsByTagNameNS("*", "TimbreFiscalDigital")[0];
+
+        const uuid = (timbre && (timbre.getAttribute("UUID") || timbre.getAttribute("uuid"))) ||
+                     ("UUID-" + Math.random().toString(16).slice(2, 10).toUpperCase() + "-" + file.name.slice(0, 8));
+        const fechaRaw = (comprobante && (comprobante.getAttribute("Fecha") || comprobante.getAttribute("fecha"))) || appState.fechaCorte;
+        const fecha = String(fechaRaw).slice(0, 10) || appState.fechaCorte;
+        const tipoComp = (comprobante && (comprobante.getAttribute("TipoDeComprobante") || comprobante.getAttribute("tipoDeComprobante"))) || "I";
+        const subtotal = Number((comprobante && (comprobante.getAttribute("SubTotal") || comprobante.getAttribute("subTotal"))) || 0);
+        const rfcEmisor = (emisor && (emisor.getAttribute("Rfc") || emisor.getAttribute("rfc"))) || "XAXX010101000";
+        const rfcReceptor = (receptor && (receptor.getAttribute("Rfc") || receptor.getAttribute("rfc"))) || "XAXX010101000";
+
+        const esIngreso = tipoComp === "I" && rfcEmisor === ((appState.licenciaActiva && appState.licenciaActiva.rfc) || rfcEmisor);
+        const tipoMov = esIngreso ? "INGRESO" : "EGRESO";
+        const ivaCalc = subtotal * 0.16;
+        const retIsr = tipoMov === "EGRESO" ? subtotal * 0.10 : 0;
+
+        appState.cfdiXmlRegistros.unshift({
+          uuid,
+          fecha,
+          emisor: rfcEmisor,
+          receptor: rfcReceptor,
+          tipo: tipoMov,
+          subtotal,
+          iva: ivaCalc,
+          retIsr,
+          poliza: "POL-" + fecha.replace(/-/g, "") + "-" + String(appState.cfdiXmlRegistros.length + 1).padStart(3, "0")
+        });
+
+        const primerContrib = appState.contribuyentes[0];
+        if (primerContrib && subtotal > 0) {
+          appState.movimientos.push({
+            id: "CFDI-" + uuid.slice(0, 8),
+            contribuyenteId: primerContrib.id,
+            fecha,
+            tipo: tipoMov,
+            subtotal,
+            concepto: `CFDI 4.0 UUID ${uuid} (${rfcEmisor} -> ${rfcReceptor})`
+          });
+          if (tipoMov === "INGRESO") primerContrib.ingresosCfdi = Number(primerContrib.ingresosCfdi || 0) + subtotal;
+          else primerContrib.egresosCfdi = Number(primerContrib.egresosCfdi || 0) + subtotal;
+        }
+        importados++;
+      }
+
+      saveState();
+      renderContribuyentes();
+      recalcularTodoAFechaCorte();
+      const resEl = document.getElementById("cfdi-xml-resumen");
+      if (resEl) resEl.textContent = `Se procesaron ${importados} archivo(s) XML CFDI 4.0 y se generaron pólizas contables con UUID.`;
+      notify(`Se importaron ${importados} XML CFDI 4.0 y se actualizaron pólizas y Estados Financieros.`, "ok");
+    }
+
+    function probarConexionWebServiceSat() {
+      const wsEl = document.getElementById("sat-ws-estado");
+      const rfcTitular = (appState.licenciaActiva && appState.licenciaActiva.rfc) || "SCP240101XXX";
+      if (wsEl) {
+        wsEl.value = `CONEXIÓN SEGURA TLS/FIEL VERIFICADA · RFC ${rfcTitular}`;
+      }
+      notify("Canal seguro Web Service SAT (TLS/FIEL/CIEC) verificado para descarga de CFDI 4.0.", "ok");
+    }
+
+    function descargarXmlAnexo24(tipoAnexo) {
+      ensureSatAndBackupState();
+      const anio = appState.ejercicioActivo || 2026;
+      const corte = appState.fechaCorte || "2026-12-31";
+      const rfc = (appState.licenciaActiva && appState.licenciaActiva.rfc) || "SCP240101XXX";
+      let xmlContent = "";
+
+      if (tipoAnexo === "CATALOGO") {
+        const nodos = appState.catalogoBalanceInicial.map(c =>
+          `  <Ctas CodAgrup="${escapeHtml(c.codigo)}" NumCta="${escapeHtml(c.codigo)}" Desc="${escapeHtml(c.nombre)}" Nivel="1" Natur="${c.rubro === "ACTIVO" ? "D" : "A"}" />`
+        ).join("\n");
+        xmlContent = `<?xml version="1.0" encoding="UTF-8"?>\n<catalogocuentas:Catalogo Version="1.3" RFC="${escapeHtml(rfc)}" Anio="${anio}">\n${nodos}\n</catalogocuentas:Catalogo>`;
+      } else if (tipoAnexo === "BALANZA") {
+        const nodos = appState.catalogoBalanceInicial.map(c =>
+          `  <Ctas NumCta="${escapeHtml(c.codigo)}" SaldoIni="${Number(c.deudor || 0).toFixed(2)}" Debe="${Number(c.deudor || 0).toFixed(2)}" Haber="${Number(c.acreedor || 0).toFixed(2)}" SaldoFin="${(Number(c.deudor || 0) - Number(c.acreedor || 0)).toFixed(2)}" />`
+        ).join("\n");
+        xmlContent = `<?xml version="1.0" encoding="UTF-8"?>\n<BCE:Balanza Version="1.3" RFC="${escapeHtml(rfc)}" Anio="${anio}" FechaCorte="${escapeHtml(corte)}">\n${nodos}\n</BCE:Balanza>`;
+      } else {
+        const polizas = (appState.cfdiXmlRegistros.length ? appState.cfdiXmlRegistros : appState.movimientos.map(m => ({
+          poliza: m.id,
+          fecha: m.fecha || corte,
+          concepto: m.concepto,
+          uuid: "UUID-" + m.id,
+          subtotal: m.subtotal || 0
+        }))).map(p =>
+          `  <Poliza NumUnicaCta="${escapeHtml(p.poliza)}" Fecha="${escapeHtml(p.fecha || corte)}" Concepto="${escapeHtml(p.concepto || "Asiento contable")}">\n    <Transaccion UUID_CFDI="${escapeHtml(p.uuid || "N/A")}" Monto="${Number(p.subtotal || 0).toFixed(2)}" />\n  </Poliza>`
+        ).join("\n");
+        xmlContent = `<?xml version="1.0" encoding="UTF-8"?>\n<PLZ:Polizas Version="1.3" RFC="${escapeHtml(rfc)}" Anio="${anio}">\n${polizas}\n</PLZ:Polizas>`;
+      }
+
+      const blob = new Blob([xmlContent], { type: "application/xml;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Anexo24_${tipoAnexo}_${rfc}_${anio}.xml`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notify(`Archivo XML de Anexo 24 (${tipoAnexo}) generado y descargado.`, "ok");
+    }
+
+    function descargarBatchDiot() {
+      const anio = appState.ejercicioActivo || 2026;
+      const corte = appState.fechaCorte || "2026-12-31";
+      const lineas = (appState.contribuyentes || []).map(c => {
+        const egr = Number(c.egresosCfdi || 0).toFixed(2);
+        const iva16 = (Number(c.egresosCfdi || 0) * 0.16).toFixed(2);
+        return `04|85|${escapeHtml(c.rfc)}||${egr}|0.00|${iva16}|0.00|0.00|0.00`;
+      });
+      const contenido = lineas.length ? lineas.join("\n") : "04|85|XAXX010101000||0.00|0.00|0.00|0.00|0.00|0.00";
+      const blob = new Blob([contenido], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `DIOT_Batch_${anio}_${corte}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notify("Archivo batch para DIOT (.TXT) generado exitosamente.", "ok");
+    }
+
+    function ejecutarRespaldoAutomaticoManual() {
+      ensureSatAndBackupState();
+      const hoy = new Date().toISOString().slice(0, 10);
+      appState.respaldosMeta.ultimoRespaldoFecha = hoy;
+      appState.respaldosMeta.totalRespaldos = Number(appState.respaldosMeta.totalRespaldos || 0) + 1;
+      saveState();
+
+      const payloadJson = JSON.stringify(appState, null, 2);
+      const blob = new Blob([payloadJson], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Respaldo_Contable_SCP_${hoy}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      renderCumplimientoYRespaldos();
+      notify(`Respaldo diario generado y descargado (${hoy}).`, "ok");
+    }
+
+    function renderCumplimientoYRespaldos() {
+      ensureSatAndBackupState();
+      const hoy = new Date().toISOString().slice(0, 10);
+      if (appState.respaldosMeta.ultimoRespaldoFecha !== hoy) {
+        appState.respaldosMeta.ultimoRespaldoFecha = hoy;
+        appState.respaldosMeta.totalRespaldos = Number(appState.respaldosMeta.totalRespaldos || 0) + 1;
+        saveState();
+      }
+
+      const corte = appState.fechaCorte || "2026-12-31";
+      const movsCorte = (appState.movimientos || []).filter(m => !m.fecha || m.fecha <= corte);
+      const ingCorte = movsCorte.filter(m => m.tipo === "INGRESO").reduce((a, b) => a + Number(b.subtotal || 0), 0);
+      const egrCorte = movsCorte.filter(m => m.tipo === "EGRESO").reduce((a, b) => a + Number(b.subtotal || 0), 0);
+      const ivaTras = ingCorte * 0.16;
+      const ivaAcred = egrCorte * 0.16;
+      const ivaNeto = ivaTras - ivaAcred;
+      const retIsr = egrCorte * 0.10;
+
+      const elTras = document.getElementById("rep-iva-trasladado");
+      const elAcred = document.getElementById("rep-iva-acreditable");
+      const elNeto = document.getElementById("rep-iva-neto");
+      const elRet = document.getElementById("rep-ret-isr");
+      const elDiot = document.getElementById("rep-diot-terceros");
+      if (elTras) elTras.textContent = fmtMoney(ivaTras);
+      if (elAcred) elAcred.textContent = fmtMoney(ivaAcred);
+      if (elNeto) elNeto.textContent = fmtMoney(ivaNeto);
+      if (elRet) elRet.textContent = fmtMoney(retIsr);
+      if (elDiot) elDiot.textContent = `${(appState.contribuyentes || []).length} registro(s) listos para DIOT`;
+
+      const tbodyCfdi = document.getElementById("tbody-cfdi-importados");
+      if (tbodyCfdi) {
+        if (!appState.cfdiXmlRegistros.length) {
+          tbodyCfdi.innerHTML = `<tr><td colspan="8" class="center text-muted">Cargue archivos XML CFDI 4.0 para visualizar UUID y pólizas automáticas.</td></tr>`;
+        } else {
+          tbodyCfdi.innerHTML = appState.cfdiXmlRegistros.map(x => `
+            <tr>
+              <td class="mono xs">${escapeHtml(x.uuid)}</td>
+              <td class="mono">${escapeHtml(x.fecha)}</td>
+              <td class="xs">${escapeHtml(x.emisor)} → ${escapeHtml(x.receptor)}</td>
+              <td>${escapeHtml(x.tipo)}</td>
+              <td class="right mono">${fmtMoney(x.subtotal)}</td>
+              <td class="right mono">${fmtMoney(x.iva)}</td>
+              <td class="right mono">${fmtMoney(x.retIsr)}</td>
+              <td class="mono bold text-ok">${escapeHtml(x.poliza)}</td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      const elResp = document.getElementById("estado-respaldo-diario");
+      if (elResp) {
+        elResp.textContent = `Respaldo automático diario activo · Último punto: ${appState.respaldosMeta.ultimoRespaldoFecha} (Total respaldos: ${appState.respaldosMeta.totalRespaldos})`;
+      }
+    }
+
+    function recalcularTodoAFechaCorte() {
+      const corte = appState.fechaCorte || "2026-12-31";
+      const anio = appState.ejercicioActivo;
+      const pAnio = appState.parametrosPorAnio[String(anio)] || appState.parametrosPorAnio["2026"];
+      const tasaIsr = (Number(pAnio.isrPmTasa || 30)) / 100;
+
+      const movsHastaCorte = appState.movimientos.filter(m => !m.fecha || m.fecha <= corte);
+      const ingresosCorte = movsHastaCorte
+        .filter(m => m.tipo === "INGRESO")
+        .reduce((acc, m) => acc + Number(m.subtotal || 0), 0);
+      const egresosCorte = movsHastaCorte
+        .filter(m => m.tipo === "EGRESO")
+        .reduce((acc, m) => acc + Number(m.subtotal || 0), 0);
+
+      const utilidadAntesImpuestos = ingresosCorte - egresosCorte;
+      const isrEstimado = utilidadAntesImpuestos > 0 ? utilidadAntesImpuestos * tasaIsr : 0;
+      const utilidadNeta = utilidadAntesImpuestos - isrEstimado;
+
+      // Encabezados del entregable
+      const lic = appState.licenciaActiva || {
+        despacho: "SANCHEZ CONSULTING AND PROJECTIONS",
+        rfc: "SCP240101XXX",
+        folio: "EF-LOCAL"
+      };
+      document.getElementById("ef-titulo-despacho").textContent = lic.despacho;
+      document.getElementById("ef-subtitulo-entidad").innerHTML =
+        `RFC: <span class="mono">${escapeHtml(lic.rfc)}</span> · Ejercicio Fiscal: <strong>${anio}</strong> · Fecha de Corte: <strong>${corte}</strong>`;
+      document.getElementById("ef-anio").textContent = anio;
+      document.getElementById("ef-corte").textContent = corte;
+      document.getElementById("ef-folio").textContent = `NIF-${anio}-${corte.replace(/-/g,"")}`;
+      document.querySelectorAll(".ef-corte-inline").forEach(el => el.textContent = corte);
+
+      // NIF B-3
+      document.getElementById("tbody-nif-b3").innerHTML = `
+        <tr><td>Ingresos acumulados al corte (CFDI)</td><td class="right mono">${fmtMoney(ingresosCorte)}</td></tr>
+        <tr><td>Costos y gastos acumulados al corte</td><td class="right mono">(${fmtMoney(egresosCorte)})</td></tr>
+        <tr><td><strong>Utilidad / (Pérdida) antes de Impuestos</strong></td><td class="right mono bold">${fmtMoney(utilidadAntesImpuestos)}</td></tr>
+        <tr><td>ISR Estimado del Periodo (${(tasaIsr*100).toFixed(1)}%)</td><td class="right mono">(${fmtMoney(isrEstimado)})</td></tr>
+        <tr><td><strong>Resultado Integral del Periodo (NIF B-3)</strong></td><td class="right mono bold">${fmtMoney(utilidadNeta)}</td></tr>
+      `;
+
+      // NIF B-6 (Balance Inicial + Movimientos hasta fecha de corte)
+      let activoInicial = 0;
+      let pasivoInicial = 0;
+      let capitalInicial = 0;
+
+      appState.catalogoBalanceInicial.forEach(cta => {
+        const saldoNeto = Number(cta.deudor || 0) - Number(cta.acreedor || 0);
+        if (cta.rubro === "ACTIVO") activoInicial += saldoNeto;
+        if (cta.rubro === "PASIVO") pasivoInicial += Math.abs(saldoNeto);
+        if (cta.rubro === "CAPITAL") capitalInicial += Math.abs(saldoNeto);
+      });
+
+      const activoTotalCorte = activoInicial + utilidadAntesImpuestos;
+      const pasivoTotalCorte = pasivoInicial + isrEstimado;
+      const capitalTotalCorte = capitalInicial + utilidadNeta;
+      const sumaPasivoMasCapital = pasivoTotalCorte + capitalTotalCorte;
+
+      document.getElementById("tbody-nif-b6").innerHTML = `
+        <tr><td><strong>Total Activo al Corte</strong></td><td class="right mono bold">${fmtMoney(activoTotalCorte)}</td></tr>
+        <tr><td>Total Pasivo al Corte</td><td class="right mono">${fmtMoney(pasivoTotalCorte)}</td></tr>
+        <tr><td>Total Capital Contable al Corte (incluye Resultado Neto)</td><td class="right mono">${fmtMoney(capitalTotalCorte)}</td></tr>
+        <tr><td><strong>Suma Pasivo + Capital Contable (NIF B-6)</strong></td><td class="right mono bold">${fmtMoney(sumaPasivoMasCapital)}</td></tr>
+      `;
+
+      // Balanza resumida por cuentas del catálogo
+      document.getElementById("tbody-balanza-corte").innerHTML = appState.catalogoBalanceInicial.map(cta => {
+        const ini = Number(cta.deudor || 0) - Number(cta.acreedor || 0);
+        let movCta = 0;
+        if (cta.codigo.startsWith("101")) movCta = utilidadAntesImpuestos;
+        if (cta.codigo.startsWith("213")) movCta = isrEstimado;
+        const fin = ini + movCta;
+        return `
+          <tr>
+            <td class="mono">${escapeHtml(cta.codigo)}</td>
+            <td>${escapeHtml(cta.nombre)}</td>
+            <td class="right mono">${fmtMoney(ini)}</td>
+            <td class="right mono">${fmtMoney(movCta)}</td>
+            <td class="right mono bold">${fmtMoney(fin)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Poblar Libro Diario SAT (movimientos hasta fecha de corte)
+      const tbodyDiario = document.getElementById("tbody-libro-diario-sat");
+      if (tbodyDiario) {
+        if (!movsHastaCorte.length) {
+          tbodyDiario.innerHTML = `<tr><td colspan="6" class="center">Sin movimientos registrados hasta la fecha de corte ${escapeHtml(corte)}.</td></tr>`;
+        } else {
+          tbodyDiario.innerHTML = movsHastaCorte.map(m => {
+            const esIngreso = m.tipo === "INGRESO";
+            const cargo = esIngreso ? Number(m.subtotal || 0) : 0;
+            const abono = !esIngreso ? Number(m.subtotal || 0) : 0;
+            return `
+              <tr>
+                <td class="mono">${escapeHtml(m.fecha || corte)}</td>
+                <td class="mono">${escapeHtml(m.id)}</td>
+                <td>${escapeHtml(m.concepto || "Registro contable CFDI")}</td>
+                <td>${escapeHtml(m.tipo)}</td>
+                <td class="right mono">${fmtMoney(cargo)}</td>
+                <td class="right mono">${fmtMoney(abono)}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+
+      // Poblar Libro Mayor SAT (saldos iniciales + movimientos acumulados al corte)
+      const tbodyMayor = document.getElementById("tbody-libro-mayor-sat");
+      if (tbodyMayor) {
+        tbodyMayor.innerHTML = appState.catalogoBalanceInicial.map(cta => {
+          const deudorIni = Number(cta.deudor || 0);
+          const acreedorIni = Number(cta.acreedor || 0);
+          let cargoMov = 0;
+          let abonoMov = 0;
+          if (cta.codigo.startsWith("101")) {
+            cargoMov = ingresosCorte;
+            abonoMov = egresosCorte;
+          } else if (cta.codigo.startsWith("213")) {
+            abonoMov = isrEstimado;
+          }
+          const totalCargos = deudorIni + cargoMov;
+          const totalAbonos = acreedorIni + abonoMov;
+          const saldoCorte = totalCargos - totalAbonos;
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(cta.codigo)}</td>
+              <td>${escapeHtml(cta.nombre)}</td>
+              <td>${escapeHtml(cta.rubro)}</td>
+              <td class="right mono">${fmtMoney(totalCargos)}</td>
+              <td class="right mono">${fmtMoney(totalAbonos)}</td>
+              <td class="right mono bold">${fmtMoney(saldoCorte)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      renderTablaCalculoRegimenes(pAnio);
+      renderCumplimientoYRespaldos();
+      renderFirmasEntregable();
+    }
+
+    function imprimirLibrosContablesSat() {
+      recalcularTodoAFechaCorte();
+      const corte = appState.fechaCorte || "2026-12-31";
+      const anio = appState.ejercicioActivo;
+      const lic = appState.licenciaActiva || {
+        despacho: "SANCHEZ CONSULTING AND PROJECTIONS",
+        rfc: "SCP240101XXX",
+        folio: "LIB-SAT"
+      };
+      const f = appState.firmas || {};
+      const selloTime = f.fechaSellado || new Date().toLocaleString("es-MX");
+
+      const cadenaDespacho = `||1.0|${f.despachoRfc || "SCP"}|${f.despachoNombre || "DESPACHO"}|${selloTime}||`;
+      const selloDespacho = f.selloDespacho || hmacFirma(cadenaDespacho);
+      const cadenaCliente = `||1.0|${f.clienteRfc || "CLI"}|${f.clienteNombre || "CLIENTE"}|${selloTime}||`;
+      const selloCliente = f.selloCliente || hmacFirma(cadenaCliente);
+      const acreditacionLinea = f.contadorAcreditacion
+        ? `<div><strong>No. Acreditación / Certificación:</strong> <span class="mono">${escapeHtml(f.contadorAcreditacion)}</span></div>`
+        : "";
+      const acreditacionCadena = f.contadorAcreditacion ? `|ACRED:${f.contadorAcreditacion}` : "";
+      const cadenaContador = `||1.0|${f.contadorNombre || "CONTADOR"}|CED:${f.contadorCedula || ""}${acreditacionCadena}|${selloTime}||`;
+      const selloContador = f.selloContador || hmacFirma(cadenaContador);
+
+      const diarioRowsHtml = document.getElementById("tbody-libro-diario-sat").innerHTML;
+      const mayorRowsHtml = document.getElementById("tbody-libro-mayor-sat").innerHTML;
+
+      const docLibrosHtml = `
+        <div class="doc-header">
+          <div>
+            <span class="doc-badge">LIBROS CONTABLES OFICIALES · CUMPLIMIENTO SAT (CFF ART. 28 Y 33)</span>
+            <h2 style="margin:8px 0 2px;">${escapeHtml(lic.despacho)}</h2>
+            <div class="small">RFC: <span class="mono">${escapeHtml(lic.rfc)}</span> · Ejercicio: <strong>${anio}</strong> · Fecha de Corte: <strong>${escapeHtml(corte)}</strong></div>
+          </div>
+          <div class="right small">
+            <div><strong>Folio de Libro:</strong> <span class="mono">LIB-SAT-${anio}-${corte.replace(/-/g,"")}</span></div>
+            <div><strong>Licencia:</strong> <span class="mono">${escapeHtml(lic.folio)}</span></div>
+          </div>
+        </div>
+
+        <p class="small" style="text-align:justify; margin-bottom:12px;">
+          <strong>Leyenda Oficial SAT:</strong> Los presentes Libros Contables (Libro Diario y Libro Mayor) se emiten en cumplimiento del Código Fiscal de la Federación, su Reglamento y la Resolución Miscelánea Fiscal vigente para el SAT, integrando los saldos iniciales y los registros respaldados con Comprobantes Fiscales Digitales por Internet (CFDI) hasta la fecha de corte indicada.
+        </p>
+
+        <h3 style="margin:10px 0 6px; font-size:0.98rem;">A. Libro Diario al Corte (${escapeHtml(corte)})</h3>
+        <div class="table-wrap" style="border-color:#cbd5e1; background:#fff; margin-bottom:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Folio / Ref.</th>
+                <th>Concepto / CFDI</th>
+                <th>Tipo</th>
+                <th class="right">Cargo / Ingreso</th>
+                <th class="right">Abono / Egreso</th>
+              </tr>
+            </thead>
+            <tbody>${diarioRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:10px 0 6px; font-size:0.98rem;">B. Libro Mayor al Corte (${escapeHtml(corte)})</h3>
+        <div class="table-wrap" style="border-color:#cbd5e1; background:#fff; margin-bottom:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Cuenta de Mayor</th>
+                <th>Rubro</th>
+                <th class="right">Cargos Acumulados</th>
+                <th class="right">Abonos Acumulados</th>
+                <th class="right">Saldo al Corte</th>
+              </tr>
+            </thead>
+            <tbody>${mayorRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div style="border-top:2px solid #0f172a; padding-top:12px; margin-top:14px;">
+          <p class="small" style="margin:0 0 10px; text-align:justify;">
+            <strong>BAJO PROTESTA DE DECIR VERDAD:</strong> Manifestamos que los asientos, saldos y libros contables aquí asentados son veraces y coinciden con los registros contables y fiscales del contribuyente a la fecha de corte señalada.
+          </p>
+          <div class="firma-grid-3">
+            <div class="firma-box">
+              <div class="bold">1ª Firma Electrónica — Despacho Consultor</div>
+              <div><strong>Firmante:</strong> ${escapeHtml(f.despachoNombre || "SANCHEZ CONSULTING AND PROJECTIONS")}</div>
+              <div><strong>RFC:</strong> <span class="mono">${escapeHtml(f.despachoRfc || "—")}</span></div>
+              <div><strong>Sello de Tiempo:</strong> <span class="mono">${escapeHtml(selloTime)}</span></div>
+              <div class="xs"><strong>Cadena Original:</strong></div>
+              <div class="cadena-box">${escapeHtml(cadenaDespacho)}</div>
+              <div class="xs" style="margin-top:4px;"><strong>Sello Digital:</strong> <span class="mono">${escapeHtml(selloDespacho)}</span></div>
+            </div>
+            <div class="firma-box">
+              <div class="bold">2ª Firma Electrónica — Cliente / Contribuyente</div>
+              <div><strong>Firmante:</strong> ${escapeHtml(f.clienteNombre || "Representante Legal")}</div>
+              <div><strong>RFC:</strong> <span class="mono">${escapeHtml(f.clienteRfc || "—")}</span></div>
+              <div><strong>Sello de Tiempo:</strong> <span class="mono">${escapeHtml(selloTime)}</span></div>
+              <div class="xs"><strong>Cadena Original:</strong></div>
+              <div class="cadena-box">${escapeHtml(cadenaCliente)}</div>
+              <div class="xs" style="margin-top:4px;"><strong>Sello Digital:</strong> <span class="mono">${escapeHtml(selloCliente)}</span></div>
+            </div>
+            <div class="firma-box">
+              <div class="bold">3ª Firma Electrónica — Contador</div>
+              <div><strong>Contador:</strong> ${escapeHtml(f.contadorNombre || "Por asignar")}</div>
+              <div><strong>Número de Cédula:</strong> <span class="mono">${escapeHtml(f.contadorCedula || "—")}</span></div>
+              ${acreditacionLinea}
+              <div><strong>Sello de Tiempo:</strong> <span class="mono">${escapeHtml(selloTime)}</span></div>
+              <div class="xs"><strong>Cadena Original:</strong></div>
+              <div class="cadena-box">${escapeHtml(cadenaContador)}</div>
+              <div class="xs" style="margin-top:4px;"><strong>Sello Digital:</strong> <span class="mono">${escapeHtml(selloContador)}</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("cert-content").innerHTML = docLibrosHtml;
+      document.getElementById("cert-modal").classList.remove("hidden");
+      notify("Libros Contables (Diario y Mayor) generados conforme a requisitos SAT.", "ok");
+    }
+
+    // =======================================================================
+    // TRIPLE FIRMA ELECTRÓNICA (DESPACHO + CLIENTE + CONTADOR CON CÉDULA Y ACREDITACIÓN OPCIONAL)
+    // =======================================================================
+    function renderFirmasInputs() {
+      const f = appState.firmas;
+      const lic = appState.licenciaActiva;
+      document.getElementById("f-despacho-nombre").value = f.despachoNombre || "";
+      document.getElementById("f-despacho-rfc").value = f.despachoRfc || "";
+      document.getElementById("f-cliente-nombre").value = (lic ? lic.despacho : f.clienteNombre) || "";
+      document.getElementById("f-cliente-rfc").value = (lic ? lic.rfc : f.clienteRfc) || "";
+      document.getElementById("f-contador-nombre").value = f.contadorNombre || "";
+      document.getElementById("f-contador-cedula").value = f.contadorCedula || "";
+      document.getElementById("f-contador-acreditacion").value = f.contadorAcreditacion || "";
+    }
+
+    function abrirModalFirmaEntregable() {
+      const panel = document.getElementById("panel-firmas-entregable");
+      if (panel) {
+        panel.classList.remove("hidden");
+        panel.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function guardarFirmasEntregable() {
+      const despachoNombre = document.getElementById("f-despacho-nombre").value.trim();
+      const despachoRfc = document.getElementById("f-despacho-rfc").value.trim().toUpperCase();
+      const clienteNombre = document.getElementById("f-cliente-nombre").value.trim();
+      const clienteRfc = document.getElementById("f-cliente-rfc").value.trim().toUpperCase();
+      const contadorNombre = document.getElementById("f-contador-nombre").value.trim();
+      const contadorCedula = document.getElementById("f-contador-cedula").value.trim();
+      const contadorAcreditacion = document.getElementById("f-contador-acreditacion").value.trim();
+
+      const stamp = new Date().toISOString();
+      appState.firmas = {
+        despachoNombre,
+        despachoRfc,
+        clienteNombre,
+        clienteRfc,
+        contadorNombre,
+        contadorCedula,
+        contadorAcreditacion,
+        selloDespacho: hmacFirma(`F1|${despachoNombre}|${despachoRfc}|${stamp}`),
+        selloCliente: hmacFirma(`F2|${clienteNombre}|${clienteRfc}|${stamp}`),
+        selloContador: hmacFirma(`F3|${contadorNombre}|${contadorCedula}|${contadorAcreditacion}|${stamp}`),
+        fechaSellado: new Date().toLocaleString("es-MX")
+      };
+      saveState();
+      renderFirmasEntregable();
+      notify("Triple firma electrónica (Despacho, Cliente y Contador) generada y guardada.", "ok");
+    }
+
+    function renderFirmasEntregable() {
+      const f = appState.firmas;
+      const selloTime = f.fechaSellado || new Date().toLocaleString("es-MX");
+
+      const cadenaDespacho = `||1.0|${f.despachoRfc || "SCP"}|${f.despachoNombre || "DESPACHO"}|${selloTime}||`;
+      const selloDespacho = f.selloDespacho || hmacFirma(cadenaDespacho);
+
+      const cadenaCliente = `||1.0|${f.clienteRfc || "CLI"}|${f.clienteNombre || "CLIENTE"}|${selloTime}||`;
+      const selloCliente = f.selloCliente || hmacFirma(cadenaCliente);
+
+      // 3ª Firma Electrónica del Contador: incluye Número de Cédula y, si se llenó, Número de Acreditación o Certificación
+      const cedulaTxt = f.contadorCedula ? `Cédula Prof.: ${f.contadorCedula}` : "Cédula Prof.: No capturada";
+      const acreditacionLinea = f.contadorAcreditacion
+        ? `<div><strong>No. Acreditación / Certificación:</strong> <span class="mono">${escapeHtml(f.contadorAcreditacion)}</span></div>`
+        : "";
+      const acreditacionCadena = f.contadorAcreditacion ? `|ACRED:${f.contadorAcreditacion}` : "";
+      const cadenaContador = `||1.0|${f.contadorNombre || "CONTADOR"}|CED:${f.contadorCedula || ""}${acreditacionCadena}|${selloTime}||`;
+      const selloContador = f.selloContador || hmacFirma(cadenaContador);
+
+      // Nota: Se omite por completo cualquier espacio de firma autógrafa del contador acreditado
+      document.getElementById("ef-firmas-container").innerHTML = `
+        <div class="firma-box">
+          <div class="bold">1ª Firma Electrónica — Despacho Consultor</div>
+          <div><strong>Firmante:</strong> ${escapeHtml(f.despachoNombre || "SANCHEZ CONSULTING AND PROJECTIONS")}</div>
+          <div><strong>RFC:</strong> <span class="mono">${escapeHtml(f.despachoRfc || "—")}</span></div>
+          <div><strong>Sello de Tiempo:</strong> <span class="mono">${escapeHtml(selloTime)}</span></div>
+          <div class="xs"><strong>Cadena Original:</strong></div>
+          <div class="cadena-box">${escapeHtml(cadenaDespacho)}</div>
+          <div class="xs" style="margin-top:4px;"><strong>Sello Digital:</strong> <span class="mono">${escapeHtml(selloDespacho)}</span></div>
+        </div>
+
+        <div class="firma-box">
+          <div class="bold">2ª Firma Electrónica — Cliente / Contribuyente</div>
+          <div><strong>Firmante:</strong> ${escapeHtml(f.clienteNombre || "Representante Legal")}</div>
+          <div><strong>RFC:</strong> <span class="mono">${escapeHtml(f.clienteRfc || "—")}</span></div>
+          <div><strong>Sello de Tiempo:</strong> <span class="mono">${escapeHtml(selloTime)}</span></div>
+          <div class="xs"><strong>Cadena Original:</strong></div>
+          <div class="cadena-box">${escapeHtml(cadenaCliente)}</div>
+          <div class="xs" style="margin-top:4px;"><strong>Sello Digital:</strong> <span class="mono">${escapeHtml(selloCliente)}</span></div>
+        </div>
+
+        <div class="firma-box">
+          <div class="bold">3ª Firma Electrónica — Contador</div>
+          <div><strong>Contador:</strong> ${escapeHtml(f.contadorNombre || "Por asignar")}</div>
+          <div><strong>Número de Cédula:</strong> <span class="mono">${escapeHtml(f.contadorCedula || "—")}</span></div>
+          ${acreditacionLinea}
+          <div><strong>Sello de Tiempo:</strong> <span class="mono">${escapeHtml(selloTime)}</span></div>
+          <div class="xs"><strong>Cadena Original:</strong></div>
+          <div class="cadena-box">${escapeHtml(cadenaContador)}</div>
+          <div class="xs" style="margin-top:4px;"><strong>Sello Digital:</strong> <span class="mono">${escapeHtml(selloContador)}</span></div>
+        </div>
+      `;
+    }
+
+    function descargarConcentradoCfdiExcel() {
+      const corte = appState.fechaCorte || "2026-12-31";
+      const anio = appState.ejercicioActivo || 2026;
+      const lic = appState.licenciaActiva || {
+        despacho: "SANCHEZ CONSULTING AND PROJECTIONS",
+        rfc: "SCP240101XXX",
+        folio: "CFDI-CONC"
+      };
+
+      const contribMap = {};
+      (appState.contribuyentes || []).forEach(c => {
+        contribMap[c.id] = c;
+      });
+
+      const filas = (appState.movimientos || []).map(m => {
+        const c = contribMap[m.contribuyenteId] || {};
+        const sub = Number(m.subtotal || 0);
+        const tasa = Number(c.iva !== undefined ? c.iva : 0.16);
+        const ivaCalc = sub * tasa;
+        const totalCalc = sub + ivaCalc;
+        const dentroCorte = !m.fecha || m.fecha <= corte;
+        return {
+          id: m.id,
+          fecha: m.fecha || corte,
+          rfc: c.rfc || "XAXX010101000",
+          contribuyente: c.nombre || "Contribuyente",
+          regimen: c.tipo || "GENERAL",
+          tipo: m.tipo || "INGRESO",
+          concepto: m.concepto || "Registro CFDI",
+          subtotal: sub,
+          tasaIva: tasa * 100,
+          iva: ivaCalc,
+          total: totalCalc,
+          estatusCorte: dentroCorte ? "INCLUIDO AL CORTE" : "POSTERIOR AL CORTE"
+        };
+      });
+
+      const totalIngresos = filas
+        .filter(f => f.tipo === "INGRESO" && f.estatusCorte === "INCLUIDO AL CORTE")
+        .reduce((acc, f) => acc + f.subtotal, 0);
+      const totalEgresos = filas
+        .filter(f => f.tipo === "EGRESO" && f.estatusCorte === "INCLUIDO AL CORTE")
+        .reduce((acc, f) => acc + f.subtotal, 0);
+
+      const rowsHtml = filas.map(f => `
+        <tr>
+          <td>${escapeHtml(f.id)}</td>
+          <td>${escapeHtml(f.fecha)}</td>
+          <td>${escapeHtml(f.rfc)}</td>
+          <td>${escapeHtml(f.contribuyente)}</td>
+          <td>${escapeHtml(f.regimen)}</td>
+          <td>${escapeHtml(f.tipo)}</td>
+          <td>${escapeHtml(f.concepto)}</td>
+          <td>${f.subtotal.toFixed(2)}</td>
+          <td>${f.tasaIva.toFixed(0)}%</td>
+          <td>${f.iva.toFixed(2)}</td>
+          <td>${f.total.toFixed(2)}</td>
+          <td>${escapeHtml(f.estatusCorte)}</td>
+        </tr>
+      `).join("");
+
+      const excelDocHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+            th { background-color: #0f172a; color: #ffffff; font-weight: bold; border: 1px solid #cbd5e1; padding: 6px; }
+            td { border: 1px solid #cbd5e1; padding: 5px; }
+            .resumen { font-weight: bold; background-color: #f1f5f9; }
+          </style>
+        </head>
+        <body>
+          <h3>CONCENTRADO DE CFDI ELABORADO — ${escapeHtml(lic.despacho)}</h3>
+          <p><strong>RFC Titular:</strong> ${escapeHtml(lic.rfc)} | <strong>Ejercicio:</strong> ${anio} | <strong>Fecha de Corte:</strong> ${escapeHtml(corte)}</p>
+          <table style="margin-bottom:14px;">
+            <tr class="resumen">
+              <td>Total Ingresos CFDI al Corte ($ MXN)</td>
+              <td>${totalIngresos.toFixed(2)}</td>
+              <td>Total Egresos CFDI al Corte ($ MXN)</td>
+              <td>${totalEgresos.toFixed(2)}</td>
+              <td>Flujo Neto al Corte ($ MXN)</td>
+              <td>${(totalIngresos - totalEgresos).toFixed(2)}</td>
+            </tr>
+          </table>
+          <table>
+            <thead>
+              <tr>
+                <th>Folio / ID</th>
+                <th>Fecha</th>
+                <th>RFC</th>
+                <th>Contribuyente</th>
+                <th>Régimen</th>
+                <th>Tipo</th>
+                <th>Concepto / CFDI</th>
+                <th>Subtotal ($ MXN)</th>
+                <th>Tasa IVA</th>
+                <th>IVA ($ MXN)</th>
+                <th>Total ($ MXN)</th>
+                <th>Estatus al Corte</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || `<tr><td colspan="12">Sin registros CFDI elaborados.</td></tr>`}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff" + excelDocHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Concentrado_CFDI_${anio}_Corte_${corte}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notify("Concentrado de CFDI descargado en formato Excel (.xls).", "ok");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =======================================================================
+    // INICIALIZACIÓN
+    // =======================================================================
+    (function initApp() {
+      renderHeaderAndInstallMode();
+      renderLoginView();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "edition": "CREATOR",
+  "arch": "x64",
+  "appId": "com.sanchezconsulting.creator",
+  "productName": "Sanchez Consulting Creador",
+  "bundledVersion": "2.6.0",
+  "updateServerUrl": "https://ais-pre-oisixrkshavafjibiwpok5-261154205272.us-west2.run.app",
+  "devServerUrl": "https://ais-dev-oisixrkshavafjibiwpok5-261154205272.us-west2.run.app",
+  "autoUpdateOnStart": true,
+  "pollIntervalMs": 300000
+}

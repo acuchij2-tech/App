@@ -1,0 +1,8 @@
+{
+  "name": "Despachoconta",
+  "description": "Sistema contable especial para despachos contables automatizado, y configuración de parámetros de cálculos conforme al sat y la resolución miselanea fiscal de cualquier año contable , incluye nuevo esquema de IVA 7%,y firma estados financieros con e. Firma del despacho , contador y cliente para entregables digitales en PDF con requisitos que solicitan las autoridades y firma electrónicas con sello tiempo ",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
