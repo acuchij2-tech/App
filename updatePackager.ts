@@ -11,10 +11,10 @@ const ROOT_DIR = path.resolve(__dirname);
 export const DEFAULT_AI_STUDIO_PROD_URL =
   process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL'
     ? process.env.APP_URL.replace(/\/+$/, '')
-    : 'https://ais-pre-oisixrkshavafjibiwpok5-261154205272.us-west2.run.app';
+    : 'https://ais-pre-thprngtsku4esyxucch7sw-261154205272.us-west2.run.app';
 
 export const DEFAULT_AI_STUDIO_DEV_URL =
-  'https://ais-dev-oisixrkshavafjibiwpok5-261154205272.us-west2.run.app';
+  'https://ais-dev-thprngtsku4esyxucch7sw-261154205272.us-west2.run.app';
 
 const RELEASE_META_PATH = path.resolve(ROOT_DIR, 'updates-release.json');
 const CREATOR_AUTH_PATH = path.resolve(ROOT_DIR, '.creator-sync-auth.json');
@@ -30,12 +30,18 @@ export type PackageTargetId =
   | 'android-apk-studio'
   | 'android-pwa-bundle';
 
+const UPDATES_BACKUP_DIR = path.resolve(ROOT_DIR, '.scp-data', 'update-backups');
+const UPDATE_NOTIFICATIONS_PATH = path.resolve(ROOT_DIR, '.scp-data', 'update-notifications.json');
+
+export type UpdateType = 'OPCIONAL' | 'OBLIGATORIA';
+
 export interface ReleaseMetadata {
   version: string;
   changelog: string;
   aiStudioProdUrl: string;
   aiStudioDevUrl: string;
   forceUpdate: boolean;
+  updateType: UpdateType;
   publishedAt: string;
 }
 
@@ -45,10 +51,41 @@ export interface LiveUpdateManifest extends ReleaseMetadata {
   sha256: string;
   sizeBytes: number;
   updatedAt: string;
+  channels: {
+    web: boolean;
+    desktop: boolean;
+    email: boolean;
+  };
+  backupPolicy: {
+    autoBackupBeforeApply: boolean;
+    autoRestoreOnFailure: boolean;
+  };
   endpoints: {
     manifest: string;
     bundle: string;
+    latest?: string;
+    version?: string;
   };
+}
+
+export interface UpdateBackupEntry {
+  id: string;
+  createdAt: string;
+  reason: string;
+  version: string;
+  indexHtmlSha256: string;
+  hasDbSnapshot: boolean;
+}
+
+export interface UpdateNotificationRecord {
+  id: string;
+  version: string;
+  updateType: UpdateType;
+  channels: Array<'WEB' | 'ESCRITORIO' | 'CORREO'>;
+  emailStatus: 'ENVIADO_WEBHOOK' | 'PENDIENTE_SMTP_HOST' | 'ERROR';
+  emailTarget: string;
+  detail: string;
+  createdAt: string;
 }
 
 function assertInsideRoot(targetPath: string): string {
@@ -67,6 +104,45 @@ function readRootFileBuffer(relPath: string): Buffer {
 function readRootFileText(relPath: string): string {
   return readRootFileBuffer(relPath).toString('utf8');
 }
+
+function readOptionalRootOrFallback(relPath: string, fallbackText: string): string {
+  const full = assertInsideRoot(path.join(ROOT_DIR, relPath));
+  if (fs.existsSync(full)) {
+    return fs.readFileSync(full, 'utf8');
+  }
+  return fallbackText;
+}
+
+const EMBEDDED_NSIS_INSTALLER_NSH = `; FISCACONTA•v3.0.0 — Script NSIS Empresarial (Windows 32/64 bits)
+!macro customInit
+  ClearErrors
+!macroend
+!macro customInstall
+  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\\resources\\app.asar.unpacked\\build\\check-windows-deps.ps1" -AutoInstall'
+!macroend
+!macro customUnInstall
+  DetailPrint "Desinstalando FISCACONTA•v3.0.0 de manera segura..."
+!macroend
+`;
+
+const EMBEDDED_CHECK_WINDOWS_DEPS_PS1 = `param([switch]$Json, [switch]$AutoInstall)
+$results = @()
+$wv = Get-ItemProperty -Path "HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue
+$results += [pscustomobject]@{ id = "webview2"; installed = [bool]$wv; version = if ($wv) { $wv.pv } else { "" } }
+$vc = Get-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\x64" -ErrorAction SilentlyContinue
+$results += [pscustomobject]@{ id = "vcredist"; installed = [bool]$vc; version = if ($vc) { $vc.Version } else { "" } }
+if ($AutoInstall) {
+  if (-not $wv) { winget install --id Microsoft.EdgeWebView2Runtime --silent --accept-package-agreements --accept-source-agreements }
+  if (-not $vc) { winget install --id Microsoft.VCRedist.2015+.x64 --silent --accept-package-agreements --accept-source-agreements }
+}
+if ($Json) { $results | ConvertTo-Json -Compress }
+`;
+
+const EMBEDDED_SIGN_WINDOWS_PS1 = `param([string]$TargetExe, [string]$PfxPath = $env:CSC_LINK, [string]$PfxPass = $env:CSC_KEY_PASSWORD)
+if (-not $TargetExe -or -not (Test-Path $TargetExe)) { throw "Archivo destino no encontrado." }
+if (-not $PfxPath -or -not (Test-Path $PfxPath)) { Write-Host "Configure CSC_LINK y CSC_KEY_PASSWORD para firmar con Authenticode SHA-256."; exit 0 }
+signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f "$PfxPath" /p "$PfxPass" "$TargetExe"
+`;
 
 function isPrivateIpOrLoopback(hostname: string): boolean {
   const h = hostname.toLowerCase();
@@ -124,22 +200,33 @@ export function syncWwwIndexHtml(): { sha256: string; sizeBytes: number; mtimeIs
 
 function readReleaseMetadata(): ReleaseMetadata {
   const defaults: ReleaseMetadata = {
-    version: '2.6.0',
-    changelog: 'Sincronización automática desde Google AI Studio: soporte Windows Creador/Cliente 32 & 64 bits y App Android.',
+    version: '3.0.0',
+    changelog: 'SCP ENTERPRISE SaaS v3.0: API-First OpenAPI 3.0, JWT/Argon2id/AES-256-GCM, Multiempresa, Java Engine, Instaladores Win32/64 y Panel Maestro.',
     aiStudioProdUrl: DEFAULT_AI_STUDIO_PROD_URL,
     aiStudioDevUrl: DEFAULT_AI_STUDIO_DEV_URL,
     forceUpdate: false,
+    updateType: 'OPCIONAL',
     publishedAt: new Date().toISOString(),
   };
   if (!fs.existsSync(RELEASE_META_PATH)) return defaults;
   try {
     const raw = JSON.parse(fs.readFileSync(RELEASE_META_PATH, 'utf8')) as Partial<ReleaseMetadata>;
+    const rawProd =
+      typeof raw.aiStudioProdUrl === 'string' && !raw.aiStudioProdUrl.includes('oisixrkshavafjibiwpok5')
+        ? raw.aiStudioProdUrl
+        : defaults.aiStudioProdUrl;
+    const rawDev =
+      typeof raw.aiStudioDevUrl === 'string' && !raw.aiStudioDevUrl.includes('oisixrkshavafjibiwpok5')
+        ? raw.aiStudioDevUrl
+        : defaults.aiStudioDevUrl;
+    const forceUpdate = Boolean(raw.forceUpdate) || raw.updateType === 'OBLIGATORIA';
     return {
       version: typeof raw.version === 'string' && raw.version.trim() ? raw.version.trim() : defaults.version,
       changelog: typeof raw.changelog === 'string' && raw.changelog.trim() ? raw.changelog.trim() : defaults.changelog,
-      aiStudioProdUrl: validateSyncUrl(raw.aiStudioProdUrl, defaults.aiStudioProdUrl),
-      aiStudioDevUrl: validateSyncUrl(raw.aiStudioDevUrl, defaults.aiStudioDevUrl),
-      forceUpdate: Boolean(raw.forceUpdate),
+      aiStudioProdUrl: validateSyncUrl(rawProd, defaults.aiStudioProdUrl),
+      aiStudioDevUrl: validateSyncUrl(rawDev, defaults.aiStudioDevUrl),
+      forceUpdate,
+      updateType: forceUpdate ? 'OBLIGATORIA' : 'OPCIONAL',
       publishedAt: typeof raw.publishedAt === 'string' && raw.publishedAt ? raw.publishedAt : defaults.publishedAt,
     };
   } catch {
@@ -151,23 +238,51 @@ export function getLiveUpdateManifest(requestOrigin?: string): LiveUpdateManifes
   const synced = syncWwwIndexHtml();
   const meta = readReleaseMetadata();
   const prodUrl = meta.aiStudioProdUrl || (requestOrigin ? validateSyncUrl(requestOrigin, DEFAULT_AI_STUDIO_PROD_URL) : DEFAULT_AI_STUDIO_PROD_URL);
+  const webhookSet = Boolean((process.env.SMTP_WEBHOOK_URL || '').trim());
   return {
-    appName: 'SANCHEZ CONSULTING AND PROJECTIONS',
+    appName: 'FISCACONTA•v3.0.0',
     channel: 'production',
     version: meta.version,
     changelog: meta.changelog,
     aiStudioProdUrl: prodUrl,
     aiStudioDevUrl: meta.aiStudioDevUrl,
     forceUpdate: meta.forceUpdate,
+    updateType: meta.updateType,
     publishedAt: meta.publishedAt,
     sha256: synced.sha256,
     sizeBytes: synced.sizeBytes,
     updatedAt: synced.mtimeIso,
+    channels: {
+      web: true,
+      desktop: true,
+      email: webhookSet,
+    },
+    backupPolicy: {
+      autoBackupBeforeApply: true,
+      autoRestoreOnFailure: true,
+    },
     endpoints: {
       manifest: '/api/updates/manifest',
       bundle: '/api/updates/bundle',
+      latest: '/latest.json',
+      version: '/version.json',
     },
   };
+}
+
+export function syncStaticManifestFiles(requestOrigin?: string): LiveUpdateManifest {
+  const manifest = getLiveUpdateManifest(requestOrigin);
+  const publicDir = assertInsideRoot(path.join(ROOT_DIR, 'public'));
+  fs.mkdirSync(publicDir, { recursive: true });
+  const serialized = JSON.stringify(manifest, null, 2) + '\n';
+  for (const fileName of ['latest.json', 'version.json']) {
+    const outPath = assertInsideRoot(path.join(publicDir, fileName));
+    const current = fs.existsSync(outPath) ? fs.readFileSync(outPath, 'utf8') : '';
+    if (current !== serialized) {
+      fs.writeFileSync(outPath, serialized, 'utf8');
+    }
+  }
+  return manifest;
 }
 
 export function getLiveUpdateBundle(requestOrigin?: string) {
@@ -283,17 +398,205 @@ export function verifyCreatorBearerToken(authHeader: string | undefined): boolea
   }
 }
 
+export function createPreUpdateBackup(reason = 'Pre-actualización automática'): UpdateBackupEntry {
+  fs.mkdirSync(UPDATES_BACKUP_DIR, { recursive: true, mode: 0o700 });
+  const prevMeta = readReleaseMetadata();
+  const indexBuf = readRootFileBuffer('index.html');
+  const sha = crypto.createHash('sha256').update(indexBuf).digest('hex');
+  const id = `UPD-BAK-${new Date().toISOString().replace(/[:.]/g, '-')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  const dbPath = path.resolve(ROOT_DIR, '.scp-data', 'enterprise-db.json');
+  const dbText = fs.existsSync(dbPath) ? fs.readFileSync(dbPath, 'utf8') : null;
+
+  const snapshot = {
+    id,
+    createdAt: new Date().toISOString(),
+    reason,
+    version: prevMeta.version,
+    releaseMeta: prevMeta,
+    indexHtmlSha256: sha,
+    indexHtmlBase64: indexBuf.toString('base64'),
+    dbJson: dbText,
+  };
+  const outPath = path.resolve(UPDATES_BACKUP_DIR, `${id}.json`);
+  if (!outPath.startsWith(UPDATES_BACKUP_DIR + path.sep)) {
+    throw new Error('Ruta de respaldo de actualización inválida.');
+  }
+  fs.writeFileSync(outPath, JSON.stringify(snapshot), { mode: 0o600 });
+
+  // Mantener máximo 20 snapshots recientes
+  const files = fs
+    .readdirSync(UPDATES_BACKUP_DIR)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .reverse();
+  for (const old of files.slice(20)) {
+    fs.unlinkSync(path.join(UPDATES_BACKUP_DIR, old));
+  }
+
+  return {
+    id,
+    createdAt: snapshot.createdAt,
+    reason,
+    version: snapshot.version,
+    indexHtmlSha256: sha,
+    hasDbSnapshot: Boolean(dbText),
+  };
+}
+
+export function listUpdateBackups(): UpdateBackupEntry[] {
+  if (!fs.existsSync(UPDATES_BACKUP_DIR)) return [];
+  const files = fs
+    .readdirSync(UPDATES_BACKUP_DIR)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .reverse();
+  const list: UpdateBackupEntry[] = [];
+  for (const f of files.slice(0, 20)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(path.join(UPDATES_BACKUP_DIR, f), 'utf8')) as {
+        id: string;
+        createdAt: string;
+        reason: string;
+        version: string;
+        indexHtmlSha256: string;
+        dbJson?: string | null;
+      };
+      list.push({
+        id: parsed.id,
+        createdAt: parsed.createdAt,
+        reason: parsed.reason,
+        version: parsed.version,
+        indexHtmlSha256: parsed.indexHtmlSha256,
+        hasDbSnapshot: Boolean(parsed.dbJson),
+      });
+    } catch {
+      // ignore corrupt
+    }
+  }
+  return list;
+}
+
+export function restoreUpdateBackup(backupId: string): {
+  restored: boolean;
+  id: string;
+  version: string;
+  restoredAt: string;
+} {
+  const safeId = String(backupId || '').replace(/[^A-Za-z0-9._-]/g, '');
+  const target = path.resolve(UPDATES_BACKUP_DIR, `${safeId}.json`);
+  if (!safeId || !target.startsWith(UPDATES_BACKUP_DIR + path.sep) || !fs.existsSync(target)) {
+    throw new Error('Respaldo de actualización no encontrado.');
+  }
+  const snap = JSON.parse(fs.readFileSync(target, 'utf8')) as {
+    id: string;
+    version: string;
+    releaseMeta?: ReleaseMetadata;
+    indexHtmlSha256: string;
+    indexHtmlBase64: string;
+    dbJson?: string | null;
+  };
+  const buf = Buffer.from(snap.indexHtmlBase64, 'base64');
+  const actualSha = crypto.createHash('sha256').update(buf).digest('hex');
+  if (actualSha !== snap.indexHtmlSha256) {
+    throw new Error('El respaldo falló la verificación SHA-256.');
+  }
+  fs.writeFileSync(assertInsideRoot(path.join(ROOT_DIR, 'index.html')), buf);
+  syncWwwIndexHtml();
+  if (snap.releaseMeta) {
+    fs.writeFileSync(RELEASE_META_PATH, JSON.stringify(snap.releaseMeta, null, 2), 'utf8');
+  }
+  if (snap.dbJson) {
+    const dbPath = path.resolve(ROOT_DIR, '.scp-data', 'enterprise-db.json');
+    fs.writeFileSync(dbPath, snap.dbJson, { mode: 0o600 });
+  }
+  return {
+    restored: true,
+    id: snap.id,
+    version: snap.version,
+    restoredAt: new Date().toISOString(),
+  };
+}
+
+export function getUpdateNotifications(): UpdateNotificationRecord[] {
+  if (!fs.existsSync(UPDATE_NOTIFICATIONS_PATH)) return [];
+  try {
+    return JSON.parse(fs.readFileSync(UPDATE_NOTIFICATIONS_PATH, 'utf8')) as UpdateNotificationRecord[];
+  } catch {
+    return [];
+  }
+}
+
+export async function dispatchUpdateNotifications(params: {
+  manifest: LiveUpdateManifest;
+  recipients: string[];
+  webhookUrl?: string;
+}): Promise<UpdateNotificationRecord> {
+  const webhook = validateSyncUrl(
+    params.webhookUrl || process.env.SMTP_WEBHOOK_URL || '',
+    ''
+  ).trim();
+  let emailStatus: UpdateNotificationRecord['emailStatus'] = 'PENDIENTE_SMTP_HOST';
+  let detail = `Notificación preparada para ${params.recipients.length} cuenta(s) vía Web y Escritorio.`;
+
+  if (webhook) {
+    try {
+      const resp = await fetch(webhook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'SCP-ENTERPRISE/3.0' },
+        body: JSON.stringify({
+          event: 'SCP_UPDATE_PUBLISHED',
+          version: params.manifest.version,
+          updateType: params.manifest.updateType,
+          changelog: params.manifest.changelog,
+          recipients: params.recipients,
+          publishedAt: params.manifest.publishedAt,
+        }),
+      });
+      if (resp.ok) {
+        emailStatus = 'ENVIADO_WEBHOOK';
+        detail = `Notificación enviada por Correo Webhook (${resp.status}) + Web + Escritorio a ${params.recipients.length} destinatarios.`;
+      } else {
+        emailStatus = 'ERROR';
+        detail = `Webhook de correo respondió HTTP ${resp.status}. Notificación activa en Web y Escritorio.`;
+      }
+    } catch (err) {
+      emailStatus = 'ERROR';
+      detail = `Error enviando webhook de correo: ${err instanceof Error ? err.message : 'Error de red'}.`;
+    }
+  }
+
+  const rec: UpdateNotificationRecord = {
+    id: `NOTIF-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
+    version: params.manifest.version,
+    updateType: params.manifest.updateType,
+    channels: ['WEB', 'ESCRITORIO', 'CORREO'],
+    emailStatus,
+    emailTarget: params.recipients.slice(0, 5).join(', ') || 'Sin destinatarios configurados',
+    detail,
+    createdAt: new Date().toISOString(),
+  };
+
+  const existing = getUpdateNotifications();
+  existing.unshift(rec);
+  if (existing.length > 50) existing.length = 50;
+  fs.mkdirSync(path.dirname(UPDATE_NOTIFICATIONS_PATH), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(UPDATE_NOTIFICATIONS_PATH, JSON.stringify(existing, null, 2), { mode: 0o600 });
+  return rec;
+}
+
 export function publishCreatorRelease(input: {
   version?: string;
   changelog?: string;
   aiStudioProdUrl?: string;
   aiStudioDevUrl?: string;
   forceUpdate?: boolean;
+  updateType?: UpdateType;
 }): LiveUpdateManifest {
   const prev = readReleaseMetadata();
+  createPreUpdateBackup(`Respaldo automático previo a v${input.version || prev.version}`);
   const versionRaw = typeof input.version === 'string' && input.version.trim() ? input.version.trim() : prev.version;
   if (!/^\d+\.\d+\.\d+(-[A-Za-z0-9.]+)?$/.test(versionRaw)) {
-    throw new Error('Formato de versión inválido (use SemVer, ej. 2.6.1).');
+    throw new Error('Formato de versión inválido (use SemVer, ej. 3.0.1).');
   }
   const changelog =
     typeof input.changelog === 'string' && input.changelog.trim()
@@ -301,16 +604,18 @@ export function publishCreatorRelease(input: {
       : prev.changelog;
   const aiStudioProdUrl = validateSyncUrl(input.aiStudioProdUrl, prev.aiStudioProdUrl);
   const aiStudioDevUrl = validateSyncUrl(input.aiStudioDevUrl, prev.aiStudioDevUrl);
+  const isMandatory = input.updateType === 'OBLIGATORIA' || Boolean(input.forceUpdate);
   const next: ReleaseMetadata = {
     version: versionRaw,
     changelog,
     aiStudioProdUrl,
     aiStudioDevUrl,
-    forceUpdate: Boolean(input.forceUpdate),
+    forceUpdate: isMandatory,
+    updateType: isMandatory ? 'OBLIGATORIA' : 'OPCIONAL',
     publishedAt: new Date().toISOString(),
   };
   fs.writeFileSync(RELEASE_META_PATH, JSON.stringify(next, null, 2), 'utf8');
-  return getLiveUpdateManifest(aiStudioProdUrl);
+  return syncStaticManifestFiles(aiStudioProdUrl);
 }
 
 // ============================================================================
@@ -333,50 +638,50 @@ export const PACKAGE_CATALOG: Record<PackageTargetId, PackageCatalogItem> = {
     platform: 'WINDOWS',
     edition: 'CREATOR',
     arch: '64 bits (x64)',
-    title: 'Windows Creador — 64 bits (x64)',
-    subtitle: 'Edición Maestra del Despacho con Administración de Licencias, Emisión .scplic y Sincronización AI Studio.',
-    fileName: 'SanchezConsulting_Windows_Creador_64bits.zip',
-    includes: ['Electron Creador x64', 'Sincronización OTA Google AI Studio', 'Generador .exe NSIS + Portable', 'e.firma SAT Nativa'],
+    title: 'FISCACONTA•v3.0.0 Maestro — 64 bits (x64)',
+    subtitle: 'Edición Maestra admin_sanchez x64 con Administración Multiempresa, Órdenes SCP-OC, Licencias SCP-LIC y Firma Authenticode.',
+    fileName: 'FISCACONTA_v3_Windows_Maestro_64bits.zip',
+    includes: ['Electron x64 FISCACONTA•v3.0.0', 'Actualización Automática OTA', 'Instalador .exe NSIS + Portable SHA-256', 'e.firma SAT Nativa'],
   },
   'win-creator-ia32': {
     id: 'win-creator-ia32',
     platform: 'WINDOWS',
     edition: 'CREATOR',
     arch: '32 bits (x86 / ia32)',
-    title: 'Windows Creador — 32 bits (x86)',
-    subtitle: 'Edición Maestra compatible con equipos Windows de 32 bits (x86), conectada en tiempo real a Google AI Studio.',
-    fileName: 'SanchezConsulting_Windows_Creador_32bits.zip',
-    includes: ['Electron Creador ia32', 'Sincronización OTA Google AI Studio', 'Generador .exe 32 bits', 'e.firma SAT Nativa'],
+    title: 'FISCACONTA•v3.0.0 Maestro — 32 bits (x86)',
+    subtitle: 'Edición Maestra admin_sanchez 32 bits (x86 / ia32) conectada en tiempo real a los servicios REST API.',
+    fileName: 'FISCACONTA_v3_Windows_Maestro_32bits.zip',
+    includes: ['Electron ia32 FISCACONTA•v3.0.0', 'Actualización Automática OTA', 'Instalador .exe 32 bits Firmable', 'e.firma SAT Nativa'],
   },
   'win-client-x64': {
     id: 'win-client-x64',
     platform: 'WINDOWS',
     edition: 'CLIENT',
     arch: '64 bits (x64)',
-    title: 'Windows Cliente — 64 bits (x64)',
-    subtitle: 'Edición Comercial para clientes en Windows 64 bits con bloqueo anti-clonación y actualización automática desde el Creador.',
-    fileName: 'SanchezConsulting_Windows_Cliente_64bits.zip',
-    includes: ['Electron Cliente x64', 'Auto-actualización OTA desde Google AI Studio', 'Generador .exe Cliente 64 bits', 'Bloqueo Modo Creador'],
+    title: 'FISCACONTA•v3.0.0 Cliente — Windows 64 bits (x64)',
+    subtitle: 'Edición Comercial para despachos y empresas en Windows 64 bits vinculada a Cliente, RFC, Licencia y Usuario.',
+    fileName: 'FISCACONTA_v3_Cliente_Windows_64bits.zip',
+    includes: ['Electron Cliente x64', 'Auto-actualización OTA SHA-256', 'Instalador .exe NSIS + Portable', 'Acceso JWT SCP-AAAA-CLXXXXXX'],
   },
   'win-client-ia32': {
     id: 'win-client-ia32',
     platform: 'WINDOWS',
     edition: 'CLIENT',
     arch: '32 bits (x86 / ia32)',
-    title: 'Windows Cliente — 32 bits (x86)',
-    subtitle: 'Edición Comercial para PCs Windows de 32 bits con actualización automática vinculada a los cambios del Creador.',
-    fileName: 'SanchezConsulting_Windows_Cliente_32bits.zip',
-    includes: ['Electron Cliente ia32', 'Auto-actualización OTA desde Google AI Studio', 'Generador .exe Cliente 32 bits', 'Bloqueo Modo Creador'],
+    title: 'FISCACONTA•v3.0.0 Cliente — Windows 32 bits (x86)',
+    subtitle: 'Edición Comercial para equipos Windows 32 bits vinculada a Cliente, RFC, Licencia y Usuario.',
+    fileName: 'FISCACONTA_v3_Cliente_Windows_32bits.zip',
+    includes: ['Electron Cliente ia32', 'Auto-actualización OTA SHA-256', 'Instalador .exe Cliente 32 bits', 'Acceso JWT SCP-AAAA-CLXXXXXX'],
   },
   'win-all-suite': {
     id: 'win-all-suite',
     platform: 'WINDOWS',
     edition: 'SUITE',
     arch: '32 bits + 64 bits',
-    title: 'Suite Completa Windows (Creador y Cliente · 32 y 64 bits)',
-    subtitle: 'Paquete maestro unificado para generar los 4 instaladores .exe (Creador x64/ia32 y Cliente x64/ia32) vinculados a Google AI Studio.',
-    fileName: 'SanchezConsulting_Windows_Suite_32_64bits.zip',
-    includes: ['Scripts Creador + Cliente (x64 e ia32)', 'Sincronización OTA Google AI Studio', 'Código vivo actualizado', 'Icono e Instaladores NSIS/Portable'],
+    title: 'Suite Completa Windows FISCACONTA•v3.0.0 (32 y 64 bits)',
+    subtitle: 'Paquete maestro unificado para compilar y firmar digitalmente los instaladores .exe de 32 y 64 bits.',
+    fileName: 'FISCACONTA_v3_Windows_Suite_32_64bits.zip',
+    includes: ['Scripts Windows x64 e ia32', 'Configuración Authenticode SHA-256 (.pfx)', 'Actualización Automática OTA', 'Instaladores NSIS y Portable'],
   },
   'android-apk-studio': {
     id: 'android-apk-studio',
@@ -400,6 +705,16 @@ export const PACKAGE_CATALOG: Record<PackageTargetId, PackageCatalogItem> = {
   },
 };
 
+export const CLIENT_ALLOWED_PACKAGE_IDS: ReadonlySet<PackageTargetId> = new Set<PackageTargetId>([
+  'win-client-x64',
+  'win-client-ia32',
+]);
+
+export function getFilteredPackageCatalog(clientOnly: boolean): PackageCatalogItem[] {
+  const all = Object.values(PACKAGE_CATALOG);
+  return clientOnly ? all.filter((item) => CLIENT_ALLOWED_PACKAGE_IDS.has(item.id)) : all;
+}
+
 function buildWindowsPackageJson(opts: {
   edition: 'CREATOR' | 'CLIENT' | 'SUITE';
   arch: 'x64' | 'ia32' | 'both';
@@ -408,27 +723,28 @@ function buildWindowsPackageJson(opts: {
   const isCreator = opts.edition === 'CREATOR';
   const isClient = opts.edition === 'CLIENT';
   const prefix = isCreator
-    ? 'SanchezConsulting_Creador'
+    ? 'SCP-Maestro'
     : isClient
-    ? 'SanchezConsulting_Cliente'
-    : 'SanchezConsulting';
+    ? 'SCP-Cliente'
+    : 'SCP-Suite';
+  const winArchTag = opts.arch === 'ia32' ? 'Win32' : opts.arch === 'x64' ? 'Win64' : "${arch === 'ia32' ? 'Win32' : 'Win64'}";
   const productName = isCreator
-    ? `Sanchez Consulting Creador (${opts.arch === 'ia32' ? '32 bits' : '64 bits'})`
+    ? `FISCACONTA•v3.0.0 Maestro (${opts.arch === 'ia32' ? '32 bits' : '64 bits'})`
     : isClient
-    ? `Sanchez Consulting Cliente (${opts.arch === 'ia32' ? '32 bits' : '64 bits'})`
-    : 'Sanchez Consulting and Projections';
+    ? `FISCACONTA•v3.0.0 Cliente (${opts.arch === 'ia32' ? '32 bits' : '64 bits'})`
+    : 'FISCACONTA•v3.0.0 Suite';
   const appId = isCreator
-    ? 'com.sanchezconsulting.creator'
+    ? 'com.sanchezconsulting.scp.maestro'
     : isClient
-    ? 'com.sanchezconsulting.client'
-    : 'com.sanchezconsulting.projections';
+    ? 'com.sanchezconsulting.scp.cliente'
+    : 'com.sanchezconsulting.scpenterprise';
   const archList = opts.arch === 'both' ? ['x64', 'ia32'] : [opts.arch];
 
   const pkg = {
-    name: isCreator ? 'sanchez-consulting-creador' : isClient ? 'sanchez-consulting-cliente' : 'sanchez-consulting-suite',
-    version: '2.6.0',
+    name: isCreator ? 'scp-enterprise-maestro' : isClient ? 'scp-enterprise-cliente' : 'scp-enterprise-suite',
+    version: '3.0.0',
     private: true,
-    description: `${productName} — Sistema Contable, Fiscal CFDI 4.0 y e.firma SAT`,
+    description: `${productName} — SCP ENTERPRISE SaaS · SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.`,
     main: 'electron/main.cjs',
     scripts: {
       start: 'electron .',
@@ -439,9 +755,9 @@ function buildWindowsPackageJson(opts: {
     build: {
       appId,
       productName,
-      copyright: 'Copyright © Sanchez Consulting and Projections',
+      copyright: 'Copyright © SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.',
       directories: { output: 'dist_windows' },
-      files: ['electron/**/*', 'www/**/*', 'icon.ico', 'package.json', 'node_modules/**/*'],
+      files: ['electron/**/*', 'www/**/*', 'build/check-windows-deps.ps1', 'java/ScpSatCryptoEngine.java', 'icon.ico', 'package.json', 'node_modules/**/*'],
       win: {
         target: [
           { target: 'nsis', arch: archList },
@@ -449,24 +765,28 @@ function buildWindowsPackageJson(opts: {
           { target: 'zip', arch: archList },
         ],
         icon: 'icon.ico',
-        artifactName: `${prefix}_\${version}_\${arch}_\${target}.\${ext}`,
+        publisherName: 'SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.',
+        signtoolOptions: {
+          signingHashAlgorithms: ['sha256'],
+          rfc3161TimeStampServer: 'http://timestamp.digicert.com',
+        },
+        artifactName: `${prefix}-${winArchTag}.\${ext}`,
       },
       nsis: {
         oneClick: false,
-        perMachine: false,
+        perMachine: true,
         allowToChangeInstallationDirectory: true,
         createDesktopShortcut: true,
         createStartMenuShortcut: true,
         shortcutName: productName,
-        artifactName: `${prefix}_Setup_\${arch}.\${ext}`,
+        include: 'build/installer.nsh',
+        artifactName: `${prefix}-${winArchTag}-Setup.\${ext}`,
       },
       portable: {
-        artifactName: `${prefix}_Portable_\${arch}.\${ext}`,
+        artifactName: `${prefix}-${winArchTag}-Portable.\${ext}`,
       },
     },
-    dependencies: {
-      'node-machine-id': '^1.1.12',
-    },
+    dependencies: {},
     devDependencies: {
       electron: '~33.4.11',
       'electron-builder': '^26.18.0',
@@ -1086,8 +1406,8 @@ export async function generateDownloadablePackageBuffer(
       appId: edition === 'CREATOR' ? 'com.sanchezconsulting.creator' : 'com.sanchezconsulting.client',
       productName:
         edition === 'CREATOR'
-          ? `Sanchez Consulting Creador (${arch === 'ia32' ? '32 bits' : '64 bits'})`
-          : `Sanchez Consulting Cliente (${arch === 'ia32' ? '32 bits' : '64 bits'})`,
+          ? `FISCACONTA•v3.0.0 Creador (${arch === 'ia32' ? '32 bits' : '64 bits'})`
+          : `FISCACONTA•v3.0.0 Cliente (${arch === 'ia32' ? '32 bits' : '64 bits'})`,
       bundledVersion: manifest.version,
       bundledSha256: manifest.sha256,
       updateServerUrl: syncUrl,
@@ -1096,10 +1416,20 @@ export async function generateDownloadablePackageBuffer(
       pollIntervalMs: 300000,
     };
     const bats = buildWindowsBatchFiles({ edition, arch, syncUrl });
+    const nshScript = readOptionalRootOrFallback('build/installer.nsh', EMBEDDED_NSIS_INSTALLER_NSH);
+    const depsPs1 = readOptionalRootOrFallback('build/check-windows-deps.ps1', EMBEDDED_CHECK_WINDOWS_DEPS_PS1);
+    const signPs1 = readOptionalRootOrFallback('build/sign-windows.ps1', EMBEDDED_SIGN_WINDOWS_PS1);
+    const javaEngine = readRootFileText('java/ScpSatCryptoEngine.java');
+    const javaPom = readRootFileText('java/pom.xml');
     zip.file('www/index.html', htmlContent);
     zip.file('electron/main.cjs', mainCjs);
     zip.file('electron/preload.cjs', preloadCjs);
     zip.file('electron/edition-config.json', JSON.stringify(edJson, null, 2));
+    zip.file('build/installer.nsh', nshScript);
+    zip.file('build/check-windows-deps.ps1', depsPs1);
+    zip.file('build/sign-windows.ps1', signPs1);
+    zip.file('java/ScpSatCryptoEngine.java', javaEngine);
+    zip.file('java/pom.xml', javaPom);
     zip.file('package.json', buildWindowsPackageJson({ edition, arch, basePkg }));
     zip.file('icon.ico', iconIco);
     zip.file('INICIAR_APP.bat', bats.startBat);
@@ -1107,18 +1437,28 @@ export async function generateDownloadablePackageBuffer(
     zip.file('LEEME_INSTALACION.txt', bats.readmeTxt);
   } else if (packageId === 'win-all-suite') {
     const buildScript = readRootFileText('scripts/build-windows-editions.mjs');
+    const nshScript = readOptionalRootOrFallback('build/installer.nsh', EMBEDDED_NSIS_INSTALLER_NSH);
+    const depsPs1 = readOptionalRootOrFallback('build/check-windows-deps.ps1', EMBEDDED_CHECK_WINDOWS_DEPS_PS1);
+    const signPs1 = readOptionalRootOrFallback('build/sign-windows.ps1', EMBEDDED_SIGN_WINDOWS_PS1);
+    const javaEngine = readRootFileText('java/ScpSatCryptoEngine.java');
+    const javaPom = readRootFileText('java/pom.xml');
     zip.file('index.html', htmlContent);
     zip.file('www/index.html', htmlContent);
     zip.file('electron/main.cjs', mainCjs);
     zip.file('electron/preload.cjs', preloadCjs);
+    zip.file('build/installer.nsh', nshScript);
+    zip.file('build/check-windows-deps.ps1', depsPs1);
+    zip.file('build/sign-windows.ps1', signPs1);
+    zip.file('java/ScpSatCryptoEngine.java', javaEngine);
+    zip.file('java/pom.xml', javaPom);
     zip.file(
       'electron/edition-config.json',
       JSON.stringify(
         {
           edition: 'CREATOR',
           arch: 'x64',
-          appId: 'com.sanchezconsulting.creator',
-          productName: 'Sanchez Consulting Creador (64 bits)',
+          appId: 'com.sanchezconsulting.scp.maestro',
+          productName: 'FISCACONTA•v3.0.0 Maestro (64 bits)',
           bundledVersion: manifest.version,
           updateServerUrl: syncUrl,
           devServerUrl: devUrl,
@@ -1135,16 +1475,20 @@ export async function generateDownloadablePackageBuffer(
     zip.file(
       'COMPILAR_TODAS_LAS_VERSIONES.bat',
       `@echo off
-title Compilador Suite Completa Windows (Creador y Cliente 32/64 bits)
+title Compilador Suite Completa SCP ENTERPRISE (Cliente y Maestro 32/64 bits)
 cd /d "%~dp0"
 call npm install
 call node scripts/build-windows-editions.mjs all
-echo Todos los instaladores (Creador x64/ia32 y Cliente x64/ia32) quedaron en dist_windows\\
+echo Instaladores generados en dist_windows\\:
+echo   SCP-Cliente-Win32-Setup.exe
+echo   SCP-Cliente-Win64-Setup.exe
+echo   SCP-Maestro-Win32-Setup.exe
+echo   SCP-Maestro-Win64-Setup.exe
 pause
 `
     );
     zip.file(
-      'INICIAR_CREADOR_64BITS.bat',
+      'INICIAR_MAESTRO_64BITS.bat',
       `@echo off\ncd /d "%~dp0"\ncall npx electron . --edition=CREATOR --arch=x64 --update-url=${syncUrl}\n`
     );
     zip.file(

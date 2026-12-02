@@ -1,0 +1,9 @@
+{
+  "version": "3.0.0",
+  "changelog": "FISCACONTA•v3.0.0 (Revisión Final Web + Escritorio): Vitrina pública empresarial, flujo formal de Orden de Compra SCP-OC con datos bancarios y correos configurables, configuración visual sincronizada Web/Windows, filtro exclusivo Windows Cliente 32/64 bits, Pagos 2.0 (REP) multi-tasa, NIF C-1 y trazabilidad de ajustes pre-cierre.",
+  "aiStudioProdUrl": "https://ais-pre-thprngtsku4esyxucch7sw-261154205272.us-west2.run.app",
+  "aiStudioDevUrl": "https://ais-dev-thprngtsku4esyxucch7sw-261154205272.us-west2.run.app",
+  "forceUpdate": false,
+  "updateType": "OPCIONAL",
+  "publishedAt": "2026-12-02T21:12:00.000Z"
+}

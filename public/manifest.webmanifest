@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SANCHEZ CONSULTING AND PROJECTIONS — Plataforma Fiscal y Contable",
-  "short_name": "SanchezCP",
-  "description": "Sistema contable multicliente NIF, control CFDI 4.0, descarga masiva SAT, cálculo fiscal anual y e.firma.",
+  "name": "FISCACONTA•v3.0.0 — Sanchez Consulting and Projections",
+  "short_name": "FISCACONTA•v3.0.0",
+  "description": "Plataforma empresarial multicliente NIF, CFDI 4.0, Pagos 2.0, descarga masiva SAT, cálculo fiscal anual y e.firma.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

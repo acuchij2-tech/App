@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scp-fiscal-shell-v2';
+const CACHE_NAME = 'fiscaconta-v3-shell-v3';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -39,8 +39,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API endpoints (/api/sat/*, /api/updates/*, /api/packages/*)
-  if (url.pathname.startsWith('/api/')) {
+  // Never cache API endpoints or live version/release manifests
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname === '/latest.json' ||
+    url.pathname === '/version.json' ||
+    url.pathname === '/updates-release.json'
+  ) {
     return;
   }
 

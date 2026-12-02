@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -11,38 +11,46 @@ const TARGETS = {
   'creator-x64': {
     edition: 'CREATOR',
     arch: 'x64',
-    appId: 'com.sanchezconsulting.creator',
-    productName: 'Sanchez Consulting Creador (64 bits)',
-    shortcutName: 'Sanchez Consulting Creador',
-    artifactPrefix: 'SanchezConsulting_Creador',
-    outputSubdir: 'creator_x64',
+    appId: 'com.sanchezconsulting.scp.maestro',
+    productName: 'FISCACONTA•v3.0.0 Maestro (64 bits)',
+    shortcutName: 'FISCACONTA•v3.0.0 Maestro',
+    installerFileName: 'SCP-Maestro-Win64-Setup.exe',
+    portableFileName: 'SCP-Maestro-Win64-Portable.exe',
+    zipFileName: 'SCP-Maestro-Win64.zip',
+    outputSubdir: 'maestro_x64',
   },
   'creator-ia32': {
     edition: 'CREATOR',
     arch: 'ia32',
-    appId: 'com.sanchezconsulting.creator',
-    productName: 'Sanchez Consulting Creador (32 bits)',
-    shortcutName: 'Sanchez Consulting Creador (32 bits)',
-    artifactPrefix: 'SanchezConsulting_Creador',
-    outputSubdir: 'creator_ia32',
+    appId: 'com.sanchezconsulting.scp.maestro',
+    productName: 'FISCACONTA•v3.0.0 Maestro (32 bits)',
+    shortcutName: 'FISCACONTA•v3.0.0 Maestro (32 bits)',
+    installerFileName: 'SCP-Maestro-Win32-Setup.exe',
+    portableFileName: 'SCP-Maestro-Win32-Portable.exe',
+    zipFileName: 'SCP-Maestro-Win32.zip',
+    outputSubdir: 'maestro_ia32',
   },
   'client-x64': {
     edition: 'CLIENT',
     arch: 'x64',
-    appId: 'com.sanchezconsulting.client',
-    productName: 'Sanchez Consulting Cliente (64 bits)',
-    shortcutName: 'Sanchez Consulting Cliente',
-    artifactPrefix: 'SanchezConsulting_Cliente',
-    outputSubdir: 'client_x64',
+    appId: 'com.sanchezconsulting.scp.cliente',
+    productName: 'FISCACONTA•v3.0.0 Cliente (64 bits)',
+    shortcutName: 'FISCACONTA•v3.0.0 Cliente',
+    installerFileName: 'SCP-Cliente-Win64-Setup.exe',
+    portableFileName: 'SCP-Cliente-Win64-Portable.exe',
+    zipFileName: 'SCP-Cliente-Win64.zip',
+    outputSubdir: 'cliente_x64',
   },
   'client-ia32': {
     edition: 'CLIENT',
     arch: 'ia32',
-    appId: 'com.sanchezconsulting.client',
-    productName: 'Sanchez Consulting Cliente (32 bits)',
-    shortcutName: 'Sanchez Consulting Cliente (32 bits)',
-    artifactPrefix: 'SanchezConsulting_Cliente',
-    outputSubdir: 'client_ia32',
+    appId: 'com.sanchezconsulting.scp.cliente',
+    productName: 'FISCACONTA•v3.0.0 Cliente (32 bits)',
+    shortcutName: 'FISCACONTA•v3.0.0 Cliente (32 bits)',
+    installerFileName: 'SCP-Cliente-Win32-Setup.exe',
+    portableFileName: 'SCP-Cliente-Win32-Portable.exe',
+    zipFileName: 'SCP-Cliente-Win32.zip',
+    outputSubdir: 'cliente_ia32',
   },
 };
 
@@ -60,29 +68,41 @@ function buildTarget(key) {
 
   const edPath = path.join(ROOT, 'electron', 'edition-config.json');
   const prevEd = fs.existsSync(edPath) ? fs.readFileSync(edPath, 'utf8') : null;
-  const serverUrl = process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL'
-    ? process.env.APP_URL
-    : 'https://ais-pre-oisixrkshavafjibiwpok5-261154205272.us-west2.run.app';
+  const serverUrl =
+    process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL'
+      ? process.env.APP_URL
+      : 'https://ais-pre-thprngtsku4esyxucch7sw-261154205272.us-west2.run.app';
 
   const editionJson = {
     edition: cfg.edition,
     arch: cfg.arch,
     appId: cfg.appId,
     productName: cfg.productName,
-    bundledVersion: '2.6.0',
+    bundledVersion: '3.0.0',
     updateServerUrl: serverUrl,
-    devServerUrl: 'https://ais-dev-oisixrkshavafjibiwpok5-261154205272.us-west2.run.app',
+    devServerUrl: 'https://ais-dev-thprngtsku4esyxucch7sw-261154205272.us-west2.run.app',
     autoUpdateOnStart: true,
     pollIntervalMs: 300000,
   };
 
+  const outDir = path.join(ROOT, 'dist_windows', cfg.outputSubdir);
   const ebConfigPath = path.join(ROOT, `.eb-${key}.json`);
+  const optionalDepsPs1 = path.join(ROOT, 'build', 'check-windows-deps.ps1');
+  const optionalNsis = path.join(ROOT, 'build', 'installer.nsh');
+  const filesList = [
+    'electron/**/*',
+    'www/**/*',
+    ...(fs.existsSync(optionalDepsPs1) ? ['build/check-windows-deps.ps1'] : []),
+    'java/ScpSatCryptoEngine.java',
+    'icon.ico',
+    'package.json',
+  ];
   const ebConfig = {
     appId: cfg.appId,
     productName: cfg.productName,
-    copyright: 'Copyright © Sanchez Consulting and Projections',
+    copyright: 'Copyright © SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.',
     directories: { output: `dist_windows/${cfg.outputSubdir}` },
-    files: ['electron/**/*', 'www/**/*', 'icon.ico', 'package.json', 'node_modules/**/*'],
+    files: filesList,
     win: {
       target: [
         { target: 'nsis', arch: [cfg.arch] },
@@ -90,19 +110,26 @@ function buildTarget(key) {
         { target: 'zip', arch: [cfg.arch] },
       ],
       icon: 'icon.ico',
-      artifactName: `${cfg.artifactPrefix}_\${version}_${cfg.arch}_\${target}.\${ext}`,
+      publisherName: 'SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.',
+      signtoolOptions: {
+        signingHashAlgorithms: ['sha256'],
+        rfc3161TimeStampServer: 'http://timestamp.digicert.com',
+        verifyUpdateCodeSignature: false,
+      },
+      artifactName: cfg.zipFileName,
     },
     nsis: {
       oneClick: false,
-      perMachine: false,
+      perMachine: true,
       allowToChangeInstallationDirectory: true,
       createDesktopShortcut: true,
       createStartMenuShortcut: true,
       shortcutName: cfg.shortcutName,
-      artifactName: `${cfg.artifactPrefix}_Setup_${cfg.arch}.\${ext}`,
+      ...(fs.existsSync(optionalNsis) ? { include: 'build/installer.nsh' } : {}),
+      artifactName: cfg.installerFileName,
     },
     portable: {
-      artifactName: `${cfg.artifactPrefix}_Portable_${cfg.arch}.\${ext}`,
+      artifactName: cfg.portableFileName,
     },
   };
 
@@ -110,11 +137,18 @@ function buildTarget(key) {
     fs.writeFileSync(edPath, JSON.stringify(editionJson, null, 2), 'utf8');
     fs.writeFileSync(ebConfigPath, JSON.stringify(ebConfig, null, 2), 'utf8');
     const archFlag = cfg.arch === 'ia32' ? '--ia32' : '--x64';
-    console.log(`[SCP Build] Compilando ${cfg.productName} (${cfg.arch})...`);
-    execSync(`npx electron-builder --win ${archFlag} --config "${ebConfigPath}"`, {
+    const npxBin = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+    console.log(`[SCP Build] Compilando ${cfg.installerFileName} (${cfg.arch})...`);
+    execFileSync(npxBin, ['electron-builder', '--win', archFlag, '--config', ebConfigPath], {
       cwd: ROOT,
       stdio: 'inherit',
     });
+
+    // Copiar instalador con nombre oficial en dist_windows/ raiz
+    const builtExe = path.join(outDir, cfg.installerFileName);
+    if (fs.existsSync(builtExe)) {
+      fs.copyFileSync(builtExe, path.join(ROOT, 'dist_windows', cfg.installerFileName));
+    }
   } finally {
     if (fs.existsSync(ebConfigPath)) fs.unlinkSync(ebConfigPath);
     if (prevEd !== null) fs.writeFileSync(edPath, prevEd, 'utf8');

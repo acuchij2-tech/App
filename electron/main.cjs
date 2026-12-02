@@ -1,13 +1,14 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Notification } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const https = require('node:https');
 const http = require('node:http');
+const { execFile } = require('node:child_process');
 
-const DEFAULT_PROD_AI_STUDIO_URL = 'https://ais-pre-oisixrkshavafjibiwpok5-261154205272.us-west2.run.app';
-const DEFAULT_DEV_AI_STUDIO_URL = 'https://ais-dev-oisixrkshavafjibiwpok5-261154205272.us-west2.run.app';
+const DEFAULT_PROD_AI_STUDIO_URL = 'https://ais-pre-thprngtsku4esyxucch7sw-261154205272.us-west2.run.app';
+const DEFAULT_DEV_AI_STUDIO_URL = 'https://ais-dev-thprngtsku4esyxucch7sw-261154205272.us-west2.run.app';
 const MAX_IO_BYTES = 50 * 1024 * 1024;
 const MAX_OTA_BYTES = 30 * 1024 * 1024;
 
@@ -36,8 +37,8 @@ function loadBundledEditionConfig() {
     edition: 'CREATOR',
     arch: process.arch === 'ia32' ? 'ia32' : 'x64',
     appId: 'com.sanchezconsulting.creator',
-    productName: 'Sanchez Consulting Creador',
-    bundledVersion: '2.6.0',
+    productName: 'FISCACONTA•v3.0.0 — Sanchez Consulting',
+    bundledVersion: '3.0.0',
     updateServerUrl: DEFAULT_PROD_AI_STUDIO_URL,
     devServerUrl: DEFAULT_DEV_AI_STUDIO_URL,
     autoUpdateOnStart: true,
@@ -99,8 +100,10 @@ function validateSyncServerUrl(rawUrl) {
 function getOtaPaths() {
   const userDir = app.getPath('userData');
   const otaDir = path.join(userDir, 'ota-live');
+  const backupDir = path.join(userDir, 'ota-backups');
   return {
     otaDir,
+    backupDir,
     liveHtmlPath: path.join(otaDir, 'index.html'),
     metaPath: path.join(otaDir, 'ota-meta.json'),
     configPath: path.join(userDir, 'ota-config.json'),
@@ -112,13 +115,16 @@ function getEffectiveUpdateServerUrl() {
   if (fs.existsSync(configPath)) {
     try {
       const saved = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-      if (saved && saved.updateServerUrl) {
+      if (saved && saved.updateServerUrl && !String(saved.updateServerUrl).includes('oisixrkshavafjibiwpok5')) {
         return validateSyncServerUrl(saved.updateServerUrl);
       }
     } catch (_e) {}
   }
+  const bundledUrl = BUNDLED_EDITION.updateServerUrl && !String(BUNDLED_EDITION.updateServerUrl).includes('oisixrkshavafjibiwpok5')
+    ? BUNDLED_EDITION.updateServerUrl
+    : DEFAULT_PROD_AI_STUDIO_URL;
   try {
-    return validateSyncServerUrl(BUNDLED_EDITION.updateServerUrl || DEFAULT_PROD_AI_STUDIO_URL);
+    return validateSyncServerUrl(bundledUrl);
   } catch (_e) {
     return DEFAULT_PROD_AI_STUDIO_URL;
   }
@@ -171,11 +177,11 @@ function getEditionInfo() {
     processArch: process.arch,
     productName:
       BUNDLED_EDITION.edition === 'CLIENT'
-        ? `Sanchez Consulting Cliente (${BUNDLED_EDITION.arch === 'ia32' ? '32 bits' : '64 bits'})`
-        : `Sanchez Consulting Creador (${BUNDLED_EDITION.arch === 'ia32' ? '32 bits' : '64 bits'})`,
+        ? `FISCACONTA•v3.0.0 Cliente (${BUNDLED_EDITION.arch === 'ia32' ? '32 bits' : '64 bits'})`
+        : `FISCACONTA•v3.0.0 Maestro (${BUNDLED_EDITION.arch === 'ia32' ? '32 bits' : '64 bits'})`,
     updateServerUrl: getEffectiveUpdateServerUrl(),
     devServerUrl: BUNDLED_EDITION.devServerUrl || DEFAULT_DEV_AI_STUDIO_URL,
-    localVersion: (isLiveUpdated && meta?.version) || BUNDLED_EDITION.bundledVersion || '2.6.0',
+    localVersion: (isLiveUpdated && meta?.version) || BUNDLED_EDITION.bundledVersion || '3.0.0',
     localSha256: isLiveUpdated ? meta.sha256 : bundledSha256,
     bundledSha256,
     isLiveUpdated,
@@ -202,7 +208,7 @@ function fetchJsonOrText(urlStr, timeoutMs = 20000) {
         method: 'GET',
         headers: {
           Accept: 'application/json, text/html',
-          'User-Agent': `SanchezConsulting-${BUNDLED_EDITION.edition}-${BUNDLED_EDITION.arch}/2.6`,
+          'User-Agent': `SanchezConsulting-${BUNDLED_EDITION.edition}-${BUNDLED_EDITION.arch}/3.0`,
         },
         timeout: timeoutMs,
       },
@@ -249,34 +255,114 @@ async function checkForUpdatesFromAiStudio() {
   };
 }
 
+function showDesktopUpdateNotification(title, body) {
+  try {
+    if (Notification.isSupported()) {
+      new Notification({ title, body, silent: false }).show();
+    }
+  } catch (_e) {}
+}
+
+async function createLocalPreUpdateBackup(reason) {
+  const { backupDir, liveHtmlPath, metaPath } = getOtaPaths();
+  await fs.promises.mkdir(backupDir, { recursive: true });
+  const sourceHtml = fs.existsSync(liveHtmlPath) ? liveHtmlPath : resolveBundledEntryPath();
+  if (!fs.existsSync(sourceHtml)) return null;
+  const htmlText = await fs.promises.readFile(sourceHtml, 'utf8');
+  let prevMeta = null;
+  if (fs.existsSync(metaPath)) {
+    try { prevMeta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch (_e) {}
+  }
+  const id = `desktop-bak-${Date.now()}`;
+  const snap = {
+    id,
+    createdAt: new Date().toISOString(),
+    reason: String(reason || 'Respaldo automático previo a actualización'),
+    sha256: crypto.createHash('sha256').update(htmlText, 'utf8').digest('hex'),
+    version: (prevMeta && prevMeta.version) || BUNDLED_EDITION.bundledVersion || '3.0.0',
+    meta: prevMeta,
+    html: htmlText,
+  };
+  await fs.promises.writeFile(path.join(backupDir, `${id}.json`), JSON.stringify(snap), 'utf8');
+  const existing = (await fs.promises.readdir(backupDir)).filter((f) => f.endsWith('.json')).sort().reverse();
+  for (const old of existing.slice(10)) {
+    await fs.promises.unlink(path.join(backupDir, old)).catch(() => {});
+  }
+  return { id, version: snap.version, sha256: snap.sha256, createdAt: snap.createdAt };
+}
+
+async function restoreLocalBackup(backupId) {
+  const { otaDir, backupDir, liveHtmlPath, metaPath } = getOtaPaths();
+  if (!fs.existsSync(backupDir)) return rollbackAiStudioUpdate();
+  const files = (await fs.promises.readdir(backupDir)).filter((f) => f.endsWith('.json')).sort().reverse();
+  const safeFile = backupId ? `${String(backupId).replace(/[^A-Za-z0-9._-]/g, '')}.json` : files[0];
+  if (!safeFile) return rollbackAiStudioUpdate();
+  const fullPath = path.resolve(backupDir, safeFile);
+  if (!fullPath.startsWith(backupDir + path.sep) || !fs.existsSync(fullPath)) {
+    return rollbackAiStudioUpdate();
+  }
+  const snap = JSON.parse(await fs.promises.readFile(fullPath, 'utf8'));
+  const actual = crypto.createHash('sha256').update(String(snap.html || ''), 'utf8').digest('hex');
+  if (actual !== snap.sha256) {
+    return rollbackAiStudioUpdate();
+  }
+  await fs.promises.mkdir(otaDir, { recursive: true });
+  await fs.promises.writeFile(liveHtmlPath, snap.html, 'utf8');
+  await fs.promises.writeFile(
+    metaPath,
+    JSON.stringify({
+      sha256: snap.sha256,
+      version: snap.version,
+      restoredAt: new Date().toISOString(),
+      restoredFrom: snap.id,
+    }, null, 2),
+    'utf8'
+  );
+  return { ok: true, restored: true, backupId: snap.id, version: snap.version };
+}
+
 async function downloadAndApplyAiStudioUpdate() {
   const serverUrl = getEffectiveUpdateServerUrl();
-  const raw = await fetchJsonOrText(`${serverUrl}/api/updates/bundle`, 30000);
-  const bundle = JSON.parse(raw);
-  if (!bundle || typeof bundle.html !== 'string' || !bundle.sha256) {
-    throw new Error('El paquete recibido desde Google AI Studio no contiene código válido.');
-  }
-  const computed = crypto.createHash('sha256').update(bundle.html, 'utf8').digest('hex');
-  if (computed !== bundle.sha256) {
-    throw new Error('Error de integridad SHA-256 al verificar la actualización remota.');
-  }
+  const backup = await createLocalPreUpdateBackup('Respaldo automático pre-actualización OTA');
+  try {
+    const raw = await fetchJsonOrText(`${serverUrl}/api/updates/bundle`, 30000);
+    const bundle = JSON.parse(raw);
+    if (!bundle || typeof bundle.html !== 'string' || !bundle.sha256) {
+      throw new Error('El paquete recibido no contiene código válido.');
+    }
+    const computed = crypto.createHash('sha256').update(bundle.html, 'utf8').digest('hex');
+    if (computed !== bundle.sha256) {
+      throw new Error('Error de integridad SHA-256 al verificar la actualización remota.');
+    }
 
-  const { otaDir, liveHtmlPath, metaPath } = getOtaPaths();
-  await fs.promises.mkdir(otaDir, { recursive: true });
-  const tmpHtml = `${liveHtmlPath}.tmp`;
-  await fs.promises.writeFile(tmpHtml, bundle.html, 'utf8');
-  await fs.promises.rename(tmpHtml, liveHtmlPath);
+    const { otaDir, liveHtmlPath, metaPath } = getOtaPaths();
+    await fs.promises.mkdir(otaDir, { recursive: true });
+    const tmpHtml = `${liveHtmlPath}.tmp`;
+    await fs.promises.writeFile(tmpHtml, bundle.html, 'utf8');
+    await fs.promises.rename(tmpHtml, liveHtmlPath);
 
-  const meta = {
-    sha256: bundle.sha256,
-    version: String(bundle.version || '2.6.0'),
-    updatedAt: String(bundle.updatedAt || new Date().toISOString()),
-    changelog: String(bundle.changelog || ''),
-    appliedAt: new Date().toISOString(),
-    serverUrl,
-  };
-  await fs.promises.writeFile(metaPath, JSON.stringify(meta, null, 2), 'utf8');
-  return { ok: true, applied: true, ...meta };
+    const meta = {
+      sha256: bundle.sha256,
+      version: String(bundle.version || '3.0.0'),
+      updateType: bundle.updateType || (bundle.forceUpdate ? 'OBLIGATORIA' : 'OPCIONAL'),
+      updatedAt: String(bundle.updatedAt || new Date().toISOString()),
+      changelog: String(bundle.changelog || ''),
+      appliedAt: new Date().toISOString(),
+      backupId: backup ? backup.id : null,
+      serverUrl,
+    };
+    await fs.promises.writeFile(metaPath, JSON.stringify(meta, null, 2), 'utf8');
+    showDesktopUpdateNotification(
+      `SCP ENTERPRISE v${meta.version} instalada`,
+      `Actualización ${meta.updateType} aplicada con respaldo automático previo.`
+    );
+    return { ok: true, applied: true, autoBackedUp: Boolean(backup), ...meta };
+  } catch (err) {
+    if (backup && backup.id) {
+      await restoreLocalBackup(backup.id).catch(() => {});
+    }
+    throw new Error(`${err.message} (Restauración automática ejecutada).`);
+  }
 }
 
 function rollbackAiStudioUpdate() {
@@ -286,22 +372,18 @@ function rollbackAiStudioUpdate() {
   return { ok: true, rolledBack: true };
 }
 
-function resolveNativeMachineId() {
-  try {
-    const { machineIdSync } = require('node-machine-id');
-    const id = machineIdSync(true);
-    if (id && String(id).trim()) {
-      return String(id).trim();
-    }
-  } catch (_err) {}
-  const fallbackRaw = [
-    os.hostname(),
-    os.platform(),
-    os.arch(),
-    (os.cpus()[0] && os.cpus()[0].model) || '',
-    os.totalmem(),
-  ].join('|');
-  return crypto.createHash('sha256').update(fallbackRaw).digest('hex');
+function detectLocalDesktopJava() {
+  return new Promise((resolve) => {
+    execFile('java', ['-version'], { timeout: 6000 }, (err, stdout, stderr) => {
+      if (err) {
+        resolve({ installed: false, version: null, arch: process.arch });
+        return;
+      }
+      const out = `${stderr || ''}\n${stdout || ''}`;
+      const m = out.match(/version\s+"([^"]+)"/i);
+      resolve({ installed: Boolean(m), version: m ? m[1] : 'detectado', arch: process.arch });
+    });
+  });
 }
 
 function isAllowedSatHostname(hostname) {
@@ -314,7 +396,7 @@ function isAllowedSatHostname(hostname) {
   );
 }
 
-function sendHttpsSoapRequest(payload) {
+function sendSingleHttpsSoapRequest(payload) {
   return new Promise((resolve, reject) => {
     const urlStr = String(payload?.url || '').trim();
     let parsed;
@@ -330,12 +412,21 @@ function sendHttpsSoapRequest(payload) {
     }
 
     const body = String(payload?.body || payload?.xml || '');
+    const rawAction = String(payload?.soapAction || '').replace(/^"|"$/g, '');
     const headers = {
       'Content-Type': 'text/xml; charset=utf-8',
       'Content-Length': Buffer.byteLength(body, 'utf8'),
-      ...(payload?.soapAction ? { SOAPAction: String(payload.soapAction) } : {}),
+      Connection: 'close',
+      Accept: 'text/xml, application/xml, */*',
+      'User-Agent': 'Mozilla/5.0 (compatible; SanchezConsultingPro/3.0)',
+      ...(rawAction ? { SOAPAction: `"${rawAction}"` } : {}),
     };
+    const authHeader = payload?.headers?.Authorization || payload?.authorization;
+    if (typeof authHeader === 'string' && authHeader.trim()) {
+      headers.Authorization = authHeader.trim();
+    }
 
+    const agent = new https.Agent({ keepAlive: false });
     const req = https.request(
       {
         hostname: parsed.hostname,
@@ -343,7 +434,8 @@ function sendHttpsSoapRequest(payload) {
         path: `${parsed.pathname}${parsed.search}`,
         method: 'POST',
         headers,
-        timeout: 30000,
+        agent,
+        timeout: 35000,
       },
       (res) => {
         const chunks = [];
@@ -359,12 +451,150 @@ function sendHttpsSoapRequest(payload) {
     );
 
     req.on('timeout', () => {
-      req.destroy(new Error('Tiempo de espera agotado en solicitud SOAP SAT.'));
+      req.destroy(new Error(`Tiempo de espera agotado en solicitud SOAP SAT (${parsed.hostname}).`));
     });
-    req.on('error', (err) => reject(err));
+    req.on('error', (err) => {
+      const code = String(err?.code || '').toUpperCase();
+      const msg = String(err?.message || '');
+      if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+        reject(new Error(`No se pudo resolver el servidor del SAT (${parsed.hostname}). Verifique su conexión a Internet o DNS.`));
+      } else if (code === 'ECONNRESET' || /socket hang up/i.test(msg)) {
+        reject(new Error(`El servidor del SAT (${parsed.hostname}) cerró la conexión inesperadamente (ECONNRESET).`));
+      } else if (code === 'ETIMEDOUT' || code === 'ESOCKETTIMEDOUT') {
+        reject(new Error(`Tiempo de espera agotado al conectar con el SAT (${parsed.hostname}).`));
+      } else if (code === 'ECONNREFUSED') {
+        reject(new Error(`Conexión rechazada por el servidor del SAT (${parsed.hostname}).`));
+      } else {
+        reject(err);
+      }
+    });
     req.write(body, 'utf8');
     req.end();
   });
+}
+
+async function sendHttpsSoapRequest(payload) {
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await sendSingleHttpsSoapRequest(payload);
+      if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 450 * attempt));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      const code = String(err?.code || '').toUpperCase();
+      const msg = String(err?.message || '');
+      const retryable =
+        code === 'ECONNRESET' ||
+        code === 'EPIPE' ||
+        code === 'ETIMEDOUT' ||
+        code === 'EAI_AGAIN' ||
+        /socket hang up|econnreset|tiempo de espera/i.test(msg);
+      if (attempt < 3 && retryable) {
+        await new Promise((r) => setTimeout(r, 450 * attempt));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
+function probeSingleSatUrl(key, name, urlStr) {
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const parsed = new URL(urlStr);
+    const agent = new https.Agent({ keepAlive: false });
+    const req = https.request(
+      {
+        hostname: parsed.hostname,
+        port: 443,
+        path: `${parsed.pathname}?singleWsdl`,
+        method: 'GET',
+        agent,
+        headers: { Connection: 'close', 'User-Agent': 'Mozilla/5.0 (compatible; SanchezConsultingPro/3.0)' },
+        timeout: 9000,
+      },
+      (res) => {
+        const tlsAuthorized = Boolean(res.socket && res.socket.authorized);
+        res.resume();
+        res.on('end', () => {
+          resolve({
+            key,
+            name,
+            url: urlStr,
+            reachable: true,
+            tlsAuthorized,
+            httpStatus: res.statusCode || null,
+            latencyMs: Date.now() - start,
+          });
+        });
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error('Tiempo de espera agotado (9s)')));
+    req.on('error', (err) => {
+      resolve({
+        key,
+        name,
+        url: urlStr,
+        reachable: false,
+        tlsAuthorized: false,
+        httpStatus: null,
+        latencyMs: Date.now() - start,
+        error: err && err.message ? err.message : 'Error de red SAT',
+      });
+    });
+    req.end();
+  });
+}
+
+async function checkSatHealthDirect() {
+  const targets = [
+    ['autentica', 'Autenticación FIEL (WRAP)', 'https://cfdidescargamasivasolicitud.clouda.sat.gob.mx/Autenticacion/Autenticacion.svc'],
+    ['solicita', 'Solicitud Descarga Masiva', 'https://cfdidescargamasivasolicitud.clouda.sat.gob.mx/SolicitaDescargaService.svc'],
+    ['verifica', 'Verificación de Solicitud', 'https://cfdidescargamasivasolicitud.clouda.sat.gob.mx/VerificaSolicitudDescargaService.svc'],
+    ['descarga', 'Descarga de Paquetes ZIP', 'https://cfdidescargamasiva.clouda.sat.gob.mx/DescargaMasivaService.svc'],
+    ['consultaQr', 'Consulta Estatus CFDI (QR)', 'https://consultaqr.facturaelectronica.sat.gob.mx/ConsultaCFDIService.svc'],
+  ];
+  const endpoints = await Promise.all(targets.map(([k, n, u]) => probeSingleSatUrl(k, n, u)));
+  const reachableCount = endpoints.filter((e) => e.reachable).length;
+  const totalLatency = endpoints.reduce((s, e) => s + (e.reachable ? e.latencyMs : 0), 0);
+  return {
+    ok: reachableCount === endpoints.length,
+    checkedAt: new Date().toISOString(),
+    allReachable: reachableCount === endpoints.length,
+    reachableCount,
+    totalCount: endpoints.length,
+    avgLatencyMs: reachableCount ? Math.round(totalLatency / reachableCount) : 0,
+    endpoints,
+  };
+}
+
+function decryptSatPrivateKeyNative(payload) {
+  const keyB64 = String(payload?.keyBase64 || '').replace(/\s+/g, '');
+  const password = String(payload?.password || '');
+  if (!keyB64 || !password) {
+    throw new Error('Se requieren la llave privada (.key) y su contraseña.');
+  }
+  const keyRaw = Buffer.from(keyB64, 'base64');
+  const probe = keyRaw.subarray(0, 64).toString('utf8');
+  const isPem = probe.includes('-----BEGIN');
+  const attempts = isPem
+    ? [() => crypto.createPrivateKey({ key: keyRaw, format: 'pem', passphrase: password })]
+    : [
+        () => crypto.createPrivateKey({ key: keyRaw, format: 'der', type: 'pkcs8', passphrase: password }),
+        () => crypto.createPrivateKey({ key: keyRaw, format: 'der', type: 'pkcs1', passphrase: password }),
+      ];
+  for (const fn of attempts) {
+    try {
+      const keyObj = fn();
+      return { pem: keyObj.export({ type: 'pkcs8', format: 'pem' }).toString() };
+    } catch (_e) {}
+  }
+  throw new Error('Contraseña incorrecta o archivo .key inválido.');
 }
 
 function sanitizeFilename(rawName, fallback = 'archivo') {
@@ -505,7 +735,7 @@ function createWindow() {
     height: 850,
     minWidth: 1024,
     minHeight: 700,
-    title: `SANCHEZ CONSULTING AND PROJECTIONS — ${editionBadge} (${archBadge})`,
+    title: `FISCACONTA•v3.0.0 — ${editionBadge} (${archBadge}) · SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.`,
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     autoHideMenuBar: true,
     webPreferences: {
@@ -545,8 +775,27 @@ async function backgroundOtaSyncCheck() {
   if (!BUNDLED_EDITION.autoUpdateOnStart) return;
   try {
     const check = await checkForUpdatesFromAiStudio();
+    let showcase = null;
+    try {
+      const showcaseRaw = await fetchJsonOrText(`${check.serverUrl}/api/v1/public/showcase`, 10000);
+      showcase = JSON.parse(showcaseRaw);
+    } catch (_e) {}
+    if (check.updateAvailable && check.remote) {
+      const kind = check.remote.forceUpdate || check.remote.updateType === 'OBLIGATORIA' ? 'OBLIGATORIA' : 'OPCIONAL';
+      showDesktopUpdateNotification(
+        `FISCACONTA•v3.0.0: Actualización ${kind} v${check.remote.version}`,
+        check.remote.changelog || 'Nueva versión disponible en el canal centralizado.'
+      );
+      if (kind === 'OBLIGATORIA') {
+        const applied = await downloadAndApplyAiStudioUpdate().catch(() => null);
+        if (applied && mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('ota-update-status', { ...check, showcase, autoApplied: true, applied });
+          return;
+        }
+      }
+    }
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('ota-update-status', check);
+      mainWindow.webContents.send('ota-update-status', { ...check, showcase });
     }
   } catch (_err) {
     // Offline fallback: la app opera normalmente con el respaldo local
@@ -566,7 +815,7 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('ota-check-updates', async () => checkForUpdatesFromAiStudio());
   ipcMain.handle('ota-apply-update', async () => downloadAndApplyAiStudioUpdate());
-  ipcMain.handle('ota-rollback-update', async () => rollbackAiStudioUpdate());
+  ipcMain.handle('ota-rollback-update', async () => restoreLocalBackup());
   ipcMain.handle('ota-reload-app', async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
     if (win && !win.isDestroyed()) {
@@ -574,9 +823,15 @@ app.whenReady().then(() => {
     }
     return { ok: true };
   });
+  ipcMain.handle('desktop-notify', async (_event, payload) => {
+    showDesktopUpdateNotification(String(payload?.title || 'SCP ENTERPRISE'), String(payload?.body || ''));
+    return { ok: true };
+  });
+  ipcMain.handle('desktop-java-detect', async () => detectLocalDesktopJava());
 
-  ipcMain.handle('get-machine-id', async () => resolveNativeMachineId());
   ipcMain.handle('sat-soap-request', async (_event, payload) => sendHttpsSoapRequest(payload));
+  ipcMain.handle('sat-health-check', async () => checkSatHealthDirect());
+  ipcMain.handle('sat-decrypt-key', async (_event, payload) => decryptSatPrivateKeyNative(payload));
   ipcMain.handle('open-native-files', async (event, options) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return handleOpenNativeFiles(win, options);

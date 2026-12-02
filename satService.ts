@@ -33,6 +33,15 @@ function xmlEscape(val: string): string {
     .replace(/'/g, '&apos;');
 }
 
+function xmlUnescape(val: string): string {
+  return String(val || '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
 function stripBase64(b64: string): string {
   return String(b64 || '')
     .replace(/-----BEGIN[^-]+-----/g, '')
@@ -52,13 +61,28 @@ function hexToSatSerial(hex: string): string {
   return ascii || clean.toUpperCase();
 }
 
+function decodeForgeAsn1Value(val: unknown, valueTagClass?: number): string {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  // node-forge reads ASN.1 UTF8String (tag 12) bytes as Latin-1; decode back to UTF-8
+  if (valueTagClass === forge.asn1.Type.UTF8 || /[\u0080-\u00ff]/.test(trimmed)) {
+    try {
+      return forge.util.decodeUtf8(trimmed);
+    } catch {
+      return trimmed;
+    }
+  }
+  return trimmed;
+}
+
 function getCertAttr(attrs: forge.pki.CertificateField[], keys: string[]): string {
   for (const a of attrs) {
     const t = String(a.type || '');
     const sn = String(a.shortName || '');
     const nm = String(a.name || '');
     if (keys.includes(t) || keys.includes(sn) || keys.includes(nm)) {
-      if (typeof a.value === 'string') return a.value.trim();
+      if (typeof a.value === 'string') return decodeForgeAsn1Value(a.value, a.valueTagClass);
     }
   }
   return '';
@@ -93,52 +117,94 @@ function formatIssuerRfc4514(attrs: forge.pki.CertificateField[]): string {
     .reverse()
     .map((a) => {
       const name = a.shortName || oidMap[String(a.type || '')] || `OID.${a.type}`;
-      return `${name}=${escapeRfc2253Value(String(a.value || ''))}`;
+      return `${name}=${escapeRfc2253Value(decodeForgeAsn1Value(a.value, a.valueTagClass))}`;
     })
     .join(',');
 }
 
-export function parseEfirmaCredentials(cerBase64Input: string, keyBase64Input: string, password: string): ParsedEfirma {
-  const cleanCerB64 = stripBase64(cerBase64Input);
-  if (!cleanCerB64) throw new Error('Certificado SAT (.cer) requerido.');
-  if (!keyBase64Input) throw new Error('Llave privada SAT (.key) requerida.');
-  if (!password) throw new Error('Contraseña de la llave privada (.key) requerida.');
-
-  const cerDer = forge.util.decode64(cleanCerB64);
-  let cert: forge.pki.Certificate;
-  try {
-    const asn1 = forge.asn1.fromDer(cerDer);
-    cert = forge.pki.certificateFromAsn1(asn1);
-  } catch {
-    throw new Error('No se pudo leer el certificado .cer como X.509 DER válido.');
-  }
-
-  const keyRaw = Buffer.from(stripBase64(keyBase64Input), 'base64');
+function decryptPrivateKeyWithNodeFallback(keyRaw: Buffer, password: string): string {
   const keyTextProbe = keyRaw.subarray(0, 64).toString('utf8');
-  let privateKey: forge.pki.rsa.PrivateKey;
+  const isPem = keyTextProbe.includes('-----BEGIN');
   try {
-    if (keyTextProbe.includes('-----BEGIN')) {
+    if (isPem) {
       const p = forge.pki.decryptRsaPrivateKey(keyRaw.toString('utf8'), password);
-      if (!p) throw new Error('Contraseña incorrecta para clave PEM.');
-      privateKey = p;
+      if (p) return forge.pki.privateKeyToPem(p);
     } else {
       const keyAsn1 = forge.asn1.fromDer(forge.util.createBuffer(keyRaw.toString('binary'), 'raw'));
       const dec = forge.pki.decryptPrivateKeyInfo(keyAsn1, password);
-      if (!dec) throw new Error('Contraseña incorrecta o llave privada .key PKCS#8 inválida.');
-      privateKey = forge.pki.privateKeyFromAsn1(dec) as forge.pki.rsa.PrivateKey;
+      if (dec) {
+        const p = forge.pki.privateKeyFromAsn1(dec) as forge.pki.rsa.PrivateKey;
+        return forge.pki.privateKeyToPem(p);
+      }
     }
-  } catch (err) {
-    throw new Error(err instanceof Error ? err.message : 'Contraseña incorrecta o archivo .key inválido.');
+  } catch {
+    // Fall through to Node native OpenSSL crypto decryption
   }
 
-  // Verify public key of .cer matches private key of .key
-  const testMd = forge.md.sha256.create();
-  testMd.update('SAT_KEY_MATCH_CHECK', 'utf8');
-  const testSig = privateKey.sign(testMd);
-  const pubKey = cert.publicKey as forge.pki.rsa.PublicKey;
-  const vMd = forge.md.sha256.create();
-  vMd.update('SAT_KEY_MATCH_CHECK', 'utf8');
-  if (!pubKey.verify(vMd.digest().bytes(), testSig)) {
+  const attempts: Array<() => crypto.KeyObject> = isPem
+    ? [
+        () => crypto.createPrivateKey({ key: keyRaw, format: 'pem', passphrase: password }),
+      ]
+    : [
+        () => crypto.createPrivateKey({ key: keyRaw, format: 'der', type: 'pkcs8', passphrase: password }),
+        () => crypto.createPrivateKey({ key: keyRaw, format: 'der', type: 'pkcs1', passphrase: password }),
+      ];
+
+  for (const fn of attempts) {
+    try {
+      const keyObj = fn();
+      return keyObj.export({ type: 'pkcs8', format: 'pem' }).toString();
+    } catch {
+      // Try next format
+    }
+  }
+
+  throw new Error(
+    isPem
+      ? 'Contraseña incorrecta o clave privada PEM (.key) inválida.'
+      : 'Contraseña incorrecta o llave privada .key PKCS#8 inválida.'
+  );
+}
+
+export function parseEfirmaCredentials(cerBase64Input: string, keyBase64Input: string, password: string): ParsedEfirma {
+  const trimmedCer = String(cerBase64Input || '').trim();
+  if (!trimmedCer) throw new Error('Certificado SAT (.cer) requerido.');
+  if (!keyBase64Input) throw new Error('Llave privada SAT (.key) requerida.');
+  if (!password) throw new Error('Contraseña de la llave privada (.key) requerida.');
+
+  let cert: forge.pki.Certificate;
+  let cleanCerB64 = '';
+  try {
+    if (trimmedCer.includes('-----BEGIN CERTIFICATE-----')) {
+      cert = forge.pki.certificateFromPem(trimmedCer);
+      cleanCerB64 = forge.util.encode64(forge.asn1.toDer(forge.pki.certificateToAsn1(cert)).getBytes());
+    } else {
+      const rawBuf = Buffer.from(stripBase64(trimmedCer), 'base64');
+      const probe = rawBuf.subarray(0, 40).toString('utf8');
+      if (probe.includes('-----BEGIN CERTIFICATE-----')) {
+        cert = forge.pki.certificateFromPem(rawBuf.toString('utf8'));
+        cleanCerB64 = forge.util.encode64(forge.asn1.toDer(forge.pki.certificateToAsn1(cert)).getBytes());
+      } else {
+        cleanCerB64 = rawBuf.toString('base64');
+        const asn1 = forge.asn1.fromDer(forge.util.createBuffer(rawBuf.toString('binary'), 'raw'));
+        cert = forge.pki.certificateFromAsn1(asn1);
+      }
+    }
+  } catch {
+    throw new Error('No se pudo leer el certificado .cer como X.509 DER o PEM válido.');
+  }
+
+  const keyRaw = Buffer.from(stripBase64(keyBase64Input), 'base64');
+  const privateKeyPem = decryptPrivateKeyWithNodeFallback(keyRaw, password);
+
+  // Verify public key of .cer matches private key of .key using Node crypto
+  const certPem = forge.pki.certificateToPem(cert);
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update('SAT_KEY_MATCH_CHECK', 'utf8');
+  const sig = signer.sign(privateKeyPem);
+  const verifier = crypto.createVerify('RSA-SHA256');
+  verifier.update('SAT_KEY_MATCH_CHECK', 'utf8');
+  if (!verifier.verify(certPem, sig)) {
     throw new Error('La llave privada (.key) no corresponde al certificado (.cer) proporcionado.');
   }
 
@@ -160,7 +226,7 @@ export function parseEfirmaCredentials(cerBase64Input: string, keyBase64Input: s
     isDemoCert: issuerCn === 'AC SAT Prueba Local',
     validFrom: cert.validity.notBefore.toISOString(),
     validTo: cert.validity.notAfter.toISOString(),
-    privateKeyPem: forge.pki.privateKeyToPem(privateKey),
+    privateKeyPem,
   };
 }
 
@@ -174,7 +240,43 @@ function rsaSha1SignBase64(canonicalSignedInfo: string, privateKeyPem: string): 
   return signer.sign(privateKeyPem, 'base64');
 }
 
-function postSoapXml(
+function translateSatNetworkError(err: unknown, hostname: string): Error {
+  const anyErr = err as { code?: string; message?: string };
+  const code = String(anyErr?.code || '').toUpperCase();
+  const msg = String(anyErr?.message || '');
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+    return new Error(`No se pudo resolver el servidor del SAT (${hostname}). Verifique su conexión a Internet o DNS.`);
+  }
+  if (code === 'ECONNRESET' || /socket hang up/i.test(msg)) {
+    return new Error(`El servidor del SAT (${hostname}) cerró la conexión inesperadamente (ECONNRESET). Intente nuevamente en unos segundos.`);
+  }
+  if (code === 'ETIMEDOUT' || code === 'ESOCKETTIMEDOUT' || /tiempo de espera/i.test(msg)) {
+    return new Error(`Tiempo de espera agotado al conectar con el SAT (${hostname}). El portal del SAT puede estar saturado.`);
+  }
+  if (code === 'ECONNREFUSED') {
+    return new Error(`Conexión rechazada por el servidor del SAT (${hostname}).`);
+  }
+  if (code.includes('CERT') || code.includes('SSL') || code.includes('TLS') || /certificate/i.test(msg)) {
+    return new Error(`Error de validación de certificado TLS al conectar con el SAT (${hostname}): ${msg}`);
+  }
+  return err instanceof Error ? err : new Error(msg || `Error de red al conectar con ${hostname}.`);
+}
+
+function isRetryableNetworkError(err: unknown): boolean {
+  const anyErr = err as { code?: string; message?: string };
+  const code = String(anyErr?.code || '').toUpperCase();
+  const msg = String(anyErr?.message || '');
+  return (
+    code === 'ECONNRESET' ||
+    code === 'EPIPE' ||
+    code === 'ETIMEDOUT' ||
+    code === 'ECONNABORTED' ||
+    code === 'EAI_AGAIN' ||
+    /socket hang up|econnreset|tiempo de espera/i.test(msg)
+  );
+}
+
+function sendSingleSoapRequest(
   url: string,
   soapAction: string,
   xmlBody: string,
@@ -187,16 +289,20 @@ function postSoapXml(
       return;
     }
 
+    const cleanAction = String(soapAction || '').replace(/^"|"$/g, '');
     const headers: Record<string, string | number> = {
       'Content-Type': 'text/xml; charset=utf-8',
       'Content-Length': Buffer.byteLength(xmlBody, 'utf8'),
-      SOAPAction: soapAction,
-      'User-Agent': 'SanchezConsultingPro/1.0',
+      SOAPAction: `"${cleanAction}"`,
+      Connection: 'close',
+      Accept: 'text/xml, application/xml, */*',
+      'User-Agent': 'Mozilla/5.0 (compatible; SanchezConsultingPro/2.6)',
     };
     if (authToken) {
       headers.Authorization = `WRAP access_token="${authToken}"`;
     }
 
+    const agent = new https.Agent({ keepAlive: false });
     const req = https.request(
       {
         hostname: parsed.hostname,
@@ -204,6 +310,7 @@ function postSoapXml(
         path: `${parsed.pathname}${parsed.search}`,
         method: 'POST',
         headers,
+        agent,
         timeout: 35000,
       },
       (res) => {
@@ -219,7 +326,7 @@ function postSoapXml(
     );
 
     req.on('timeout', () => {
-      req.destroy(new Error('Tiempo de espera agotado al conectar con los servidores del SAT.'));
+      req.destroy(new Error(`Tiempo de espera agotado al conectar con los servidores del SAT (${parsed.hostname}).`));
     });
     req.on('error', (err) => reject(err));
     req.write(xmlBody, 'utf8');
@@ -227,10 +334,64 @@ function postSoapXml(
   });
 }
 
+async function postSoapXml(
+  url: string,
+  soapAction: string,
+  xmlBody: string,
+  authToken?: string
+): Promise<{ status: number; body: string }> {
+  const parsed = new URL(url);
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await sendSingleSoapRequest(url, soapAction, xmlBody, authToken);
+      if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 450 * attempt));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 3 && isRetryableNetworkError(err)) {
+        await new Promise((r) => setTimeout(r, 450 * attempt));
+        continue;
+      }
+      throw translateSatNetworkError(err, parsed.hostname);
+    }
+  }
+  throw translateSatNetworkError(lastErr, parsed.hostname);
+}
+
 function extractXmlTag(xml: string, tagName: string): string {
   const re = new RegExp(`<(?:[a-zA-Z0-9_-]+:)?${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[a-zA-Z0-9_-]+:)?${tagName}>`, 'i');
   const m = xml.match(re);
-  return m ? m[1].trim() : '';
+  return m ? xmlUnescape(m[1].trim()) : '';
+}
+
+function extractLargeBase64Tag(xml: string, tagName: string): string {
+  const openRe = new RegExp(`<(?:[a-zA-Z0-9_-]+:)?${tagName}(?:\\s[^>]*)?>`, 'i');
+  const openMatch = openRe.exec(xml);
+  if (!openMatch) return '';
+  const startIdx = openMatch.index + openMatch[0].length;
+  const closeRe = new RegExp(`</(?:[a-zA-Z0-9_-]+:)?${tagName}>`, 'gi');
+  closeRe.lastIndex = startIdx;
+  const closeMatch = closeRe.exec(xml);
+  if (!closeMatch) return '';
+  return xml.slice(startIdx, closeMatch.index).replace(/\s+/g, '');
+}
+
+function decodeZipXmlBytes(raw: Uint8Array): string {
+  const buf = Buffer.from(raw);
+  const head = buf.subarray(0, 180).toString('latin1');
+  const encMatch = head.match(/encoding\s*=\s*["']([^"']+)["']/i);
+  const enc = encMatch ? encMatch[1].trim().toLowerCase() : 'utf-8';
+  let text = '';
+  if (enc === 'iso-8859-1' || enc === 'latin1' || enc === 'windows-1252') {
+    text = buf.toString('latin1');
+  } else {
+    text = buf.toString('utf8');
+  }
+  return text.replace(/^\uFEFF/, '').trim();
 }
 
 function extractXmlTags(xml: string, tagName: string): string[] {
@@ -238,7 +399,7 @@ function extractXmlTags(xml: string, tagName: string): string[] {
   const out: string[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(xml)) !== null) {
-    if (m[1] && m[1].trim()) out.push(m[1].trim());
+    if (m[1] && m[1].trim()) out.push(xmlUnescape(m[1].trim()));
   }
   return out;
 }
@@ -246,7 +407,7 @@ function extractXmlTags(xml: string, tagName: string): string[] {
 function extractXmlAttr(xml: string, attrName: string): string {
   const re = new RegExp(`\\b${attrName}\\s*=\\s*"([^"]*)"`, 'i');
   const m = xml.match(re);
-  return m ? m[1] : '';
+  return m ? xmlUnescape(m[1]) : '';
 }
 
 function checkSoapFault(xml: string): string | null {
@@ -256,6 +417,18 @@ function checkSoapFault(xml: string): string | null {
     return faultCode ? `${faultCode}: ${faultString}` : faultString;
   }
   return null;
+}
+
+function ensureXmlOrHttpError(resp: { status: number; body: string }, serviceName: string): void {
+  const trimmed = (resp.body || '').trim();
+  if (!trimmed) {
+    throw new Error(`El servicio ${serviceName} del SAT devolvió una respuesta vacía (HTTP ${resp.status}).`);
+  }
+  if (/^<!doctype\s+html|^<html\b/i.test(trimmed)) {
+    throw new Error(
+      `El portal del SAT (${serviceName}) devolvió una página HTML en lugar de XML (HTTP ${resp.status}). Es posible que el servicio del SAT esté en mantenimiento.`
+    );
+  }
 }
 
 function buildSignedDataPayloadXml(
@@ -324,8 +497,13 @@ export async function authenticateSatWs(
       'El certificado cargado es una FIEL de prueba local ("AC SAT Prueba Local"). Cargue su e.firma oficial emitida por el SAT para conectarse al Web Service de producción.'
     );
   }
-
   const now = new Date();
+  if (now.getTime() > Date.parse(creds.validTo)) {
+    throw new Error(
+      `El certificado e.firma (.cer) del RFC ${creds.rfc || 'contribuyente'} venció el ${creds.validTo.slice(0, 10)}. Cargue una e.firma vigente.`
+    );
+  }
+
   const expires = new Date(now.getTime() + 5 * 60 * 1000);
   const createdIso = now.toISOString();
   const expiresIso = expires.toISOString();
@@ -380,6 +558,7 @@ export async function authenticateSatWs(
     'http://DescargaMasivaTerceros.gob.mx/IAutenticacion/Autentica',
     envelope
   );
+  ensureXmlOrHttpError(resp, 'Autenticacion.svc');
   const fault = checkSoapFault(resp.body);
   if (fault) {
     throw new Error(`SAT Autenticación rechazó la solicitud: ${fault}`);
@@ -415,6 +594,9 @@ export async function requestSatDownload(params: {
 
   const fechaIni = params.fechaInicial.includes('T') ? params.fechaInicial : `${params.fechaInicial}T00:00:00`;
   const fechaFin = params.fechaFinal.includes('T') ? params.fechaFinal : `${params.fechaFinal}T23:59:59`;
+  if (fechaIni > fechaFin) {
+    throw new Error('La Fecha Inicial no puede ser posterior a la Fecha Final para solicitar descarga al SAT.');
+  }
 
   const isEmitidos = params.direction === 'EMITIDOS';
   const methodTag = isEmitidos ? 'SolicitaDescargaEmitidos' : 'SolicitaDescargaRecibidos';
@@ -451,6 +633,7 @@ export async function requestSatDownload(params: {
     `</s:Envelope>`;
 
   const resp = await postSoapXml(SAT_URLS.solicita, soapAction, envelope, params.token);
+  ensureXmlOrHttpError(resp, 'SolicitaDescargaService.svc');
   const fault = checkSoapFault(resp.body);
   if (fault) throw new Error(`SAT SolicitaDescarga (${params.direction}): ${fault}`);
 
@@ -462,7 +645,11 @@ export async function requestSatDownload(params: {
   const mensaje = extractXmlAttr(resFragment, 'Mensaje');
 
   if (!idSolicitud) {
-    throw new Error(`SAT rechazó la solicitud (${params.direction}) [${codEstatus || resp.status}]: ${mensaje || 'Sin IdSolicitud devuelto.'}`);
+    let hint = '';
+    if (codEstatus === '5005') hint = ' (Ya existe una solicitud activa en el SAT con los mismos criterios; cambie el rango de fechas o espere a que expire.)';
+    else if (codEstatus === '5002') hint = ' (El SAT alcanzó el límite de solicitudes para estos criterios.)';
+    else if (codEstatus === '305') hint = ' (Verifique que la e.firma sea vigente y oficial emitida por el SAT.)';
+    throw new Error(`SAT rechazó la solicitud (${params.direction}) [${codEstatus || resp.status}]: ${mensaje || 'Sin IdSolicitud devuelto.'}${hint}`);
   }
 
   return { idSolicitud, codEstatus, mensaje, direction: params.direction };
@@ -508,6 +695,7 @@ export async function verifySatDownload(params: {
     envelope,
     params.token
   );
+  ensureXmlOrHttpError(resp, 'VerificaSolicitudDescargaService.svc');
   const fault = checkSoapFault(resp.body);
   if (fault) throw new Error(`SAT VerificaSolicitud: ${fault}`);
 
@@ -562,27 +750,38 @@ export async function downloadSatPackage(params: {
 
   const resp = await postSoapXml(
     SAT_URLS.descarga,
-    'http://DescargaMasivaTerceros.sat.gob.mx/IDescargaMasivaService/Descargar',
+    'http://DescargaMasivaTerceros.sat.gob.mx/IDescargaMasivaTercerosService/Descargar',
     envelope,
     params.token
   );
+  ensureXmlOrHttpError(resp, 'DescargaMasivaService.svc');
   const fault = checkSoapFault(resp.body);
   if (fault) throw new Error(`SAT Descargar Paquete: ${fault}`);
 
-  const headerTag = resp.body.match(/<(?:[a-zA-Z0-9_-]+:)?RespuestaDescargaMasivaTercerosSalida[^>]*>/i)?.[0] || resp.body;
+  // SAT WCF devuelve CodEstatus y Mensaje dentro del encabezado <h:respuesta .../>
+  const headerTag =
+    resp.body.match(/<(?:[a-zA-Z0-9_-]+:)?respuesta[^>]*>/i)?.[0] ||
+    resp.body.match(/<(?:[a-zA-Z0-9_-]+:)?RespuestaDescargaMasivaTercerosSalida[^>]*>/i)?.[0] ||
+    resp.body;
   const codEstatus = extractXmlAttr(headerTag, 'CodEstatus');
   const mensaje = extractXmlAttr(headerTag, 'Mensaje');
-  const pkgB64 = extractXmlTag(resp.body, 'Paquete');
+  const pkgB64 = extractLargeBase64Tag(resp.body, 'Paquete');
   if (!pkgB64) {
-    throw new Error(`El SAT no devolvió contenido ZIP para el paquete ${params.idPaquete} [${codEstatus}]: ${mensaje}`);
+    let hint = '';
+    if (codEstatus === '5008') hint = ' (El paquete alcanzó el límite máximo de 2 descargas en el SAT; genere una nueva solicitud.)';
+    else if (codEstatus === '5007') hint = ' (El paquete solicitado ya no existe o expiró en el SAT.)';
+    else if (codEstatus === '300') hint = ' (Token de autenticación SAT expirado o inválido.)';
+    else if (codEstatus === '305') hint = ' (Certificado e.firma inválido o vencido.)';
+    throw new Error(`El SAT no devolvió contenido ZIP para el paquete ${params.idPaquete} [${codEstatus || resp.status}]: ${mensaje}${hint}`);
   }
 
   const zip = await JSZip.loadAsync(Buffer.from(pkgB64, 'base64'));
   const files: Array<{ fileName: string; xml: string }> = [];
   for (const [name, entry] of Object.entries(zip.files)) {
     if (!entry.dir && name.toLowerCase().endsWith('.xml')) {
-      const xml = await entry.async('string');
-      files.push({ fileName: name, xml });
+      const rawBytes = await entry.async('uint8array');
+      const xml = decodeZipXmlBytes(rawBytes);
+      if (xml) files.push({ fileName: name, xml });
     }
   }
 
@@ -623,6 +822,7 @@ export async function querySatCfdiStatus(params: {
     'http://tempuri.org/IConsultaCFDIService/Consulta',
     envelope
   );
+  ensureXmlOrHttpError(resp, 'ConsultaCFDIService.svc');
   const fault = checkSoapFault(resp.body);
   if (fault) throw new Error(fault);
 
@@ -634,3 +834,100 @@ export async function querySatCfdiStatus(params: {
     estatusCancelacion: extractXmlTag(resp.body, 'EstatusCancelacion') || '',
   };
 }
+
+export interface SatEndpointProbeResult {
+  key: string;
+  name: string;
+  url: string;
+  reachable: boolean;
+  tlsAuthorized: boolean;
+  httpStatus: number | null;
+  latencyMs: number;
+  error?: string;
+}
+
+function probeSingleSatEndpoint(key: string, name: string, urlStr: string): Promise<SatEndpointProbeResult> {
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const parsed = new URL(urlStr);
+    const agent = new https.Agent({ keepAlive: false });
+    const req = https.request(
+      {
+        hostname: parsed.hostname,
+        port: 443,
+        path: `${parsed.pathname}?singleWsdl`,
+        method: 'GET',
+        agent,
+        headers: {
+          Connection: 'close',
+          'User-Agent': 'Mozilla/5.0 (compatible; SanchezConsultingPro/2.6)',
+        },
+        timeout: 9000,
+      },
+      (res) => {
+        const socket = res.socket as { authorized?: boolean } | undefined;
+        const tlsAuthorized = Boolean(socket?.authorized);
+        res.resume();
+        res.on('end', () => {
+          resolve({
+            key,
+            name,
+            url: urlStr,
+            reachable: true,
+            tlsAuthorized,
+            httpStatus: res.statusCode ?? null,
+            latencyMs: Date.now() - start,
+          });
+        });
+      }
+    );
+    req.on('timeout', () => {
+      req.destroy(new Error('Tiempo de espera agotado (9s)'));
+    });
+    req.on('error', (err) => {
+      resolve({
+        key,
+        name,
+        url: urlStr,
+        reachable: false,
+        tlsAuthorized: false,
+        httpStatus: null,
+        latencyMs: Date.now() - start,
+        error: translateSatNetworkError(err, parsed.hostname).message,
+      });
+    });
+    req.end();
+  });
+}
+
+export async function checkSatConnectivity(): Promise<{
+  ok: boolean;
+  checkedAt: string;
+  allReachable: boolean;
+  reachableCount: number;
+  totalCount: number;
+  avgLatencyMs: number;
+  endpoints: SatEndpointProbeResult[];
+}> {
+  const targets: Array<[string, string, string]> = [
+    ['autentica', 'Autenticación FIEL (WRAP)', SAT_URLS.autentica],
+    ['solicita', 'Solicitud Descarga Masiva', SAT_URLS.solicita],
+    ['verifica', 'Verificación de Solicitud', SAT_URLS.verifica],
+    ['descarga', 'Descarga de Paquetes ZIP', SAT_URLS.descarga],
+    ['consultaQr', 'Consulta Estatus CFDI (QR)', SAT_URLS.consultaQr],
+  ];
+  const endpoints = await Promise.all(targets.map(([key, name, url]) => probeSingleSatEndpoint(key, name, url)));
+  const reachableCount = endpoints.filter((e) => e.reachable).length;
+  const totalLatency = endpoints.reduce((sum, e) => sum + (e.reachable ? e.latencyMs : 0), 0);
+  const avgLatencyMs = reachableCount ? Math.round(totalLatency / reachableCount) : 0;
+  return {
+    ok: reachableCount === endpoints.length,
+    checkedAt: new Date().toISOString(),
+    allReachable: reachableCount === endpoints.length,
+    reachableCount,
+    totalCount: endpoints.length,
+    avgLatencyMs,
+    endpoints,
+  };
+}
+

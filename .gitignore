@@ -1,6 +1,9 @@
 node_modules/
 build/
 dist/
+dist_windows/
+.scp-data/
+.creator-sync-auth.json
 coverage/
 .DS_Store
 *.log

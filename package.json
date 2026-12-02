@@ -1,8 +1,8 @@
 {
   "name": "sanchez-consulting-pro",
   "private": true,
-  "version": "1.0.0",
-  "description": "Sistema Contable, Fiscal, Descarga SAT y e.firma - Sanchez Consulting and Projections",
+  "version": "3.0.0",
+  "description": "FISCACONTA•v3.0.0 — Plataforma Empresarial Fiscal, Contable, SAT, CFDI 4.0 y e.Firma · Sanchez Consulting and Projections S.A.S. de C.V.",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -22,18 +22,18 @@
     "lint": "tsc --noEmit"
   },
   "build": {
-    "appId": "com.sanchezconsulting.projections",
-    "productName": "Sanchez Consulting and Projections",
-    "copyright": "Copyright © Sanchez Consulting and Projections",
+    "appId": "com.sanchezconsulting.scpenterprise",
+    "productName": "FISCACONTA•v3.0.0",
+    "copyright": "Copyright © SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.",
     "directories": {
       "output": "dist_windows"
     },
     "files": [
       "electron/**/*",
       "www/**/*",
+      "java/ScpSatCryptoEngine.java",
       "icon.ico",
-      "package.json",
-      "node_modules/**/*"
+      "package.json"
     ],
     "win": {
       "target": [
@@ -60,19 +60,27 @@
         }
       ],
       "icon": "icon.ico",
-      "artifactName": "${productName}_${version}_${arch}_${target}.${ext}"
+      "publisherName": "SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.",
+      "signtoolOptions": {
+        "signingHashAlgorithms": [
+          "sha256"
+        ],
+        "rfc3161TimeStampServer": "http://timestamp.digicert.com",
+        "verifyUpdateCodeSignature": false
+      },
+      "artifactName": "SCP-Cliente-${arch === 'ia32' ? 'Win32' : 'Win64'}-${target}.${ext}"
     },
     "nsis": {
       "oneClick": false,
-      "perMachine": false,
+      "perMachine": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Sanchez Consulting and Projections",
-      "artifactName": "SanchezConsulting_Setup_${arch}.${ext}"
+      "shortcutName": "FISCACONTA•v3.0.0",
+      "artifactName": "SCP-Cliente-${arch === 'ia32' ? 'Win32' : 'Win64'}-Setup.${ext}"
     },
     "portable": {
-      "artifactName": "SanchezConsulting_Portable_${arch}.${ext}"
+      "artifactName": "SCP-Cliente-${arch === 'ia32' ? 'Win32' : 'Win64'}-Portable.${ext}"
     }
   },
   "dependencies": {
@@ -82,13 +90,12 @@
     "@vitejs/plugin-react": "^6.1.1",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+    "hash-wasm": "^4.13.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "jszip": "^3.10.2",
     "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
     "node-forge": "^1.4.4",
-    "node-machine-id": "^1.1.12",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "vite": "^8.3.0",
@@ -99,8 +106,6 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "electron": "~33.4.11",
-    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",

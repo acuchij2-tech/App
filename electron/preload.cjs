@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronSATBridge', {
   isElectron: true,
-  brand: 'Sanchez Consulting and Projections',
+  brand: 'SCP ENTERPRISE — SANCHEZ CONSULTING AND PROJECTIONS S.A.S. DE C.V.',
   getEditionInfoSync: () => ipcRenderer.sendSync('get-edition-info-sync'),
   getEditionInfo: () => ipcRenderer.invoke('get-edition-info'),
   setUpdateServerUrl: (url) => ipcRenderer.invoke('set-update-server-url', url),
@@ -16,9 +16,12 @@ contextBridge.exposeInMainWorld('electronSATBridge', {
     ipcRenderer.on('ota-update-status', handler);
     return () => ipcRenderer.removeListener('ota-update-status', handler);
   },
-  getMachineId: () => ipcRenderer.invoke('get-machine-id'),
   sendSOAP: async (payload) => ipcRenderer.invoke('sat-soap-request', payload),
+  checkSatHealth: async () => ipcRenderer.invoke('sat-health-check'),
+  decryptPrivateKey: async (payload) => ipcRenderer.invoke('sat-decrypt-key', payload),
   openNativeFiles: async (options) => ipcRenderer.invoke('open-native-files', options),
   saveNativeFile: async (options) => ipcRenderer.invoke('save-native-file', options),
   exportSignedFolder: async (payload) => ipcRenderer.invoke('export-signed-folder', payload),
+  desktopNotify: async (payload) => ipcRenderer.invoke('desktop-notify', payload),
+  detectDesktopJava: async () => ipcRenderer.invoke('desktop-java-detect'),
 });
