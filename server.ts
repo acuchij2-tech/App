@@ -73,6 +73,17 @@ import {
   validateLicenseBinding,
   verifyEncryptedEnterpriseBackup,
 } from './enterpriseStore.ts';
+import { type AuthRequest, requireAuth } from './src/middleware/auth.ts';
+import {
+  getLicensesByClientId,
+  getOrCreateUser,
+  getPurchaseOrdersByEmail,
+  getUserCompanies,
+} from './src/db/users.ts';
+import {
+  persistProvisionedOrderToCloudSql,
+  upsertCompanyForFirebaseUser,
+} from './src/db/repository.ts';
 import {
   analyzeFiscalRisk,
   inspectSatCertificate,
@@ -419,6 +430,15 @@ app.post('/api/v1/public/purchase-orders', async (req, res) => {
       ip: getClientIp(req),
     });
 
+    await persistProvisionedOrderToCloudSql({
+      company: out.company,
+      purchaseOrder: out.purchaseOrder,
+      license: out.license,
+      actor: 'PORTAL_PUBLICO',
+      role: 'PUBLIC',
+      ip: getClientIp(req),
+    });
+
     const showcase = getPublicShowcasePayload();
     const selectedPlan = showcase.plans.find((p) => p.code === planCode) || showcase.plans[1];
     res.status(201).json({
@@ -437,6 +457,87 @@ app.post('/api/v1/public/purchase-orders', async (req, res) => {
     });
   } catch (err) {
     res.status(400).json({ error: err instanceof Error ? err.message : 'No se pudo generar la Orden de Compra.' });
+  }
+});
+
+// --- Cloud SQL + Firebase Auth Protected Routes ---
+app.get('/api/v1/cloud/me', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email || '';
+    const displayName = typeof req.user!.name === 'string' ? req.user!.name : '';
+    const user = await getOrCreateUser(uid, email, displayName);
+    const [myCompanies, myOrders] = await Promise.all([
+      getUserCompanies(uid),
+      email ? getPurchaseOrdersByEmail(email) : Promise.resolve([]),
+    ]);
+    res.json({ user, companies: myCompanies, purchaseOrders: myOrders });
+  } catch (error: unknown) {
+    console.error('Failed to load Cloud SQL profile:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to load user profile' });
+  }
+});
+
+app.get('/api/v1/cloud/purchase-orders', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const email = req.user!.email || '';
+    await getOrCreateUser(req.user!.uid, email, typeof req.user!.name === 'string' ? req.user!.name : '');
+    const orders = email ? await getPurchaseOrdersByEmail(email) : [];
+    res.json({ purchaseOrders: orders });
+  } catch (error: unknown) {
+    console.error('Failed to fetch Cloud SQL purchase orders:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to fetch purchase orders' });
+  }
+});
+
+app.post('/api/v1/cloud/companies', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const userEmail = req.user!.email || '';
+    const displayName = typeof req.user!.name === 'string' ? req.user!.name : '';
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const clientId = String(body.clientId || '').trim().toUpperCase();
+    const razonSocial = String(body.razonSocial || '').trim();
+    const rfc = String(body.rfc || '').trim().toUpperCase();
+    if (!clientId || !razonSocial || !RFC_RX.test(rfc)) {
+      res.status(400).json({ error: 'Se requiere clientId, razonSocial y RFC válido.' });
+      return;
+    }
+    const company = await upsertCompanyForFirebaseUser({
+      uid,
+      userEmail,
+      displayName,
+      clientId,
+      razonSocial,
+      rfc,
+      regimenFiscal: typeof body.regimenFiscal === 'string' ? body.regimenFiscal : '601',
+      email: typeof body.email === 'string' && body.email.trim() ? body.email.trim() : userEmail,
+      telefono: typeof body.telefono === 'string' ? body.telefono.trim() : '',
+      planCode: typeof body.planCode === 'string' ? body.planCode.trim().toUpperCase() : 'BASICO',
+    });
+    res.status(201).json({ company });
+  } catch (error: unknown) {
+    console.error('Failed to upsert Cloud SQL company:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to save company' });
+  }
+});
+
+app.get('/api/v1/cloud/licenses/:clientId', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email || '';
+    await getOrCreateUser(uid, email);
+    const myCompanies = await getUserCompanies(uid);
+    const clientId = String(req.params.clientId || '').trim().toUpperCase();
+    if (!myCompanies.some((c) => c.clientId === clientId)) {
+      res.status(403).json({ error: 'Acceso denegado a la licencia solicitada.' });
+      return;
+    }
+    const rows = await getLicensesByClientId(clientId);
+    res.json({ licenses: rows });
+  } catch (error: unknown) {
+    console.error('Failed to fetch Cloud SQL licenses:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to fetch licenses' });
   }
 });
 
